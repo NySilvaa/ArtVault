@@ -22,7 +22,7 @@ export default function LoginConfig({ email }: LoginProps) {
       <header className={`${styles.headerLogin} w100 posAbsoluteReset d_flex`}>
         <div className={`registerWrapper d_flexComplet ${styles.registerWrapper}`}>
           <div className={`newUser p_relative ${styles.newUser}`}>New user?</div>
-          <Link className={`register ${styles.register}`} href={"/SignUp"} prefetch={false}>Register</Link>
+          <Link className={`register ${styles.register}`} href={"/signUp"} prefetch={false}>Register</Link>
         </div>
       </header>
 
@@ -49,7 +49,7 @@ export default function LoginConfig({ email }: LoginProps) {
       )}
 
       <main className={`${styles.mainLogin} w100 d_flexComplet p_relative`}>
-        <Link href={"/ArtVault_Branding"} className={`btnBackPage ${styles.btnBackPage} d_inlineBlock`}>
+        <Link href={"/artVault_bd"} className={`btnBackPage ${styles.btnBackPage} d_inlineBlock`}>
           <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="m12 19-7-7 7-7" /><path d="M19 12H5" />
           </svg>
@@ -60,7 +60,8 @@ export default function LoginConfig({ email }: LoginProps) {
         </div>
 
         <form className={styles.contentWrapperLogIn} action={formAction}>
-          <div className={`${styles.welcome} w100`}>
+            <section className={styles.formContent}>
+              <div className={`${styles.welcome} w100`}>
             <h1 className={leotaroFree.className}>Welcome back!</h1>
             <div className={styles.subtitle}>Enter your details Below</div>
           </div>
@@ -90,7 +91,7 @@ export default function LoginConfig({ email }: LoginProps) {
           </div>
 
           <div className={`${styles.action} d_flexComplet`}>
-            <Link className={`${styles.forgotPassword} txtWhiteSecondary`} href="/ForgotPassword">Forgot Password?</Link>
+            <Link className={`${styles.forgotPassword} txtWhiteSecondary`} href="/forgotPassword">Forgot Password?</Link>
 
             <button
               type="submit"
@@ -105,6 +106,7 @@ export default function LoginConfig({ email }: LoginProps) {
               {isPending ? "Entrando..." : "Log-in"}
             </button>
           </div>
+            </section>
         </form>
       </main>
     </>

@@ -59,6 +59,7 @@ export default function ArtVaultBg() {
     scene.add(dirLight);
 
     const galleryGroup = new THREE.Group();
+
     scene.add(galleryGroup);
     galleryGroup.rotation.y = CONFIG.wallAngleY;
     galleryGroup.position.x = 8;
@@ -68,6 +69,17 @@ export default function ArtVaultBg() {
 
     const scrollStatus = { current: 0 };
     const totalDist = (CONFIG.slideCount - 1) * CONFIG.spacingX;
+
+        const getResponsiveScale = () => {
+      const w = window.innerWidth;
+      if (w <= 480) return 0.6;
+      if (w <= 768) return 0.7;
+      if (w <= 1024) return 0.75;
+      if (w <= 1400) return 0.9;
+      return 1;
+    };
+
+    galleryGroup.scale.setScalar(getResponsiveScale());
 
     IMAGES.forEach((url, i) => {
       const group = new THREE.Group();
@@ -141,6 +153,8 @@ export default function ArtVaultBg() {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
+
+      galleryGroup.scale.setScalar(getResponsiveScale());
       ScrollTrigger.refresh();
     };
     window.addEventListener("resize", handleResize);
@@ -234,8 +248,5 @@ export default function ArtVaultBg() {
     
       <div className={styles.scrollHint}>Scroll to explore</div>
     </section>
-
-            <div className={`${styles.cursorDot} cursorDot`}></div>
-        <div className={`${styles.cursorOutline} cursorOutline`}></div>
   </>);
 }

@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { jwtVerify } from "jose";
 
 const PROTECTED_PREFIX = "/Account";
-const LOGIN_PATH = "/LogIn";
+const LOGIN_PATH = "/login";
 
 export async function middleware(request: NextRequest) {
     const { pathname } = request.nextUrl;
@@ -44,5 +44,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-    matcher: ["/Account/:path*", "/LogIn/:path*"],
+    matcher: ["/Account/:path*", "/login/:path*"],
 };

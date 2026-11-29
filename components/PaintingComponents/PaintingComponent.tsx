@@ -24,7 +24,7 @@ export default function PaintingsComponent(){
             <section className={styles.bgMainPainting}>
                     <div className={"container"}>
                     <nav className={styles.navigation}>
-                        <Link href={"/"} className={styles.logo}><svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#D4AF37"
+                        <Link href={"/"} className={`${styles.logo} logo`}><svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#D4AF37"
                         strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-palette-icon lucide-palette">
                         <path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/>
                         <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
@@ -32,13 +32,13 @@ export default function PaintingsComponent(){
 
                     <div className={styles.btnInteractive}>
                             <ul  className={styles.itemsMenu_btnInteractive}>
-                            <li><Link href={"/Painters"}>Painters</Link></li>
-                            <li><Link href={"/Paintings"}>Paintings</Link></li>
-                            <li><Link href={"/AboutUs"}>About Us</Link></li>
+                            <li><Link href={"/painters"}>Painters</Link></li>
+                            <li><Link href={"/paintings"}>Paintings</Link></li>
+                            <li><Link href={"/aboutUs"}>About Us</Link></li>
                             </ul>
                     </div>{/* btnInteractive */}
 
-                    <Link href={"/LogIn"} className={`loginAcessBtn bgGold txtWhite txtCenter`}><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-user-icon lucide-user"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></Link>
+                    <Link href={"/LogIn"} className={`loginAcessBtn bgGold txtWhite txtCenter ${styles.paintingBtn}`}><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-user-icon lucide-user"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></Link>
                     </nav>
 
                         <div className={styles.txtPainting1}>

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description: "Config Your Account Now",
 };
 
-export default function ConfigurationPage(){
+export default function UserConfigurationPage(){
     return (<>
         <ConfigurationForm />
     </>)

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: "Log In Now and Check Out Our Profile Panel",
 };
 
-export default async function LogInPage(){
+export default async function LoginPage(){
   const cookie = await cookies();
   const emailUser = cookie.get("emailSignUp")?.value || "";
   console.log(emailUser)

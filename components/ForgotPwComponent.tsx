@@ -32,7 +32,7 @@ export default function ForgotPasswordComponent(){
 
                     <p className={styles.signup_link}>
                         Don&apos;t have an account? 
-                        <Link href="/SignUp" className={`${styles.signup_link} ${styles.link}`}> Sign up now</Link>
+                        <Link href="/signUp" className={`${styles.signup_link} ${styles.link}`}> Sign up now</Link>
                     </p>
                 </div>
             </div>

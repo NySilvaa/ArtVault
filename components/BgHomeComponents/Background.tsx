@@ -46,9 +46,10 @@ export default function Background() {
         <section className="container">
           <nav className={`${styles.navigation} ${isActive ? "contemplation-active" : ""}`} style={{
             opacity: isActive ? "0" : "1",
-            transition: "0.6s"
+            transition: "0.6s",
+            zIndex: isActive ? "-1" : "6",
           }}>
-            <Link href={"/"} className="logo"><svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#D4AF37"
+            <Link href={"/"} className={`logo ${styles.logoHome}`}><svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#D4AF37"
             strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-palette-icon lucide-palette">
             <path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/>
             <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
@@ -56,9 +57,9 @@ export default function Background() {
 
           <div className={styles.btnInteractive}>
                 <ul  className={styles.itemsMenu_btnInteractive}>
-                  <li><Link href={"/Painters"}>Painters</Link></li>
-                  <li><Link href={"/Paintings"}>Paintings</Link></li>
-                  <li><Link href={"/AboutUs"}>About Us</Link></li>
+                  <li><Link href={"/painters"}>Painters</Link></li>
+                  <li><Link href={"/paintings"}>Paintings</Link></li>
+                  <li><Link href={"/aboutUs"}>About Us</Link></li>
                 </ul>
           </div>
 
@@ -80,7 +81,7 @@ export default function Background() {
                   aria-hidden={!isOpen}
                   style={{
                     transform: isOpen
-                      ? "translateX(200px)"
+                      ? "translateX(var(--menu-offset, 200px))"
                       : "translateX(100%)",
                     opacity: isOpen ? 1 : 0,
                     pointerEvents: isOpen ? "auto" : "none",
@@ -106,14 +107,19 @@ export default function Background() {
                       <Link href={"#"} data-index="3" onClick={()=>{toggle(); toggleContemplation()}}>Contemplation Mode</Link>
                     </li>
                     <li>
-                      <Link href={""} data-index="4" onClick={toggle}>History</Link>
+                      <Link href={"/Story"} data-index="4" onClick={toggle}>Story</Link>
                     </li>
                   </ul>
+
+                  <Link href={"/login"} className={`loginAcessBtn bgGold txtWhite txtCenter`}><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" 
+                    viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" 
+                    strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-user-icon lucide-user">
+                      <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></Link>
               </aside>
             </div>{/* menuContainer */}
           </nav>
 
-          <Link href={"/ArtVault_Branding"} className={`${styles.btnVisit} ${leotaroFree.className}  ${isActive ? "contemplation-active" : ""}`} style={{
+          <Link href={"/artVault_bd"} className={`${styles.btnVisit} ${leotaroFree.className}  ${isActive ? "contemplation-active" : ""}`} style={{
             opacity: isActive ? "0" : "1",
             transition: "0.6s"
           }}>Visit</Link>

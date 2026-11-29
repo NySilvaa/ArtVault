@@ -49,6 +49,7 @@ button, input[type="submit"]{border: 0; outline: 0;}
 }
 
 .loginAcessBtn{
+  display: inline-block;
   padding: 0.9em 0.9em;
   font-size: 12px;
   text-transform: uppercase;

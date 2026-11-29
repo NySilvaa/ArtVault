@@ -32,7 +32,7 @@ const SingUpComponent: React.FC = () => {
       <header className={`${styles.headerSignUp} posAbsoluteReset d_flex`}>
         <div className={`${styles.registerWrapperSignUp} d_flexComplet`}>
           <div className={`${styles.newUserSignUp} p_relative`}>Have Already Account?  </div>
-          <Link className={styles.register} href={"/LogIn"} prefetch={false}> Log In</Link>
+          <Link className={styles.register} href={"/login"} prefetch={false}> Log In</Link>
         </div>
       </header>
 
@@ -148,7 +148,7 @@ const SingUpComponent: React.FC = () => {
       )}
 
       <main className={`${styles.signUpMain} w100 h100 d_flexComplet p_relative`}>
-        <Link href={"/ArtVault_Branding"} className={`${styles.btnBackPage} d_inlineBlock p_absolute`}>
+        <Link href={"/artVault_bd"} className={`${styles.btnBackPage} d_inlineBlock p_absolute`}>
           <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" 
           strokeLinejoin="round" className="lucide lucide-arrow-left-icon lucide-arrow-left"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
         </Link>
@@ -165,7 +165,8 @@ const SingUpComponent: React.FC = () => {
         </div>
 
         <form className={`${styles.contentWrapperSignUp} d_flex`} action={formStatus}>
-          <div className={`${styles.welcome} w100`}>
+          <section className={styles.formContent}>
+                      <div className={`${styles.welcome} w100`}>
             <h1 className={leotaroFree.className}>Register Now!</h1>
             <div className={`${styles.subtitle} txtWhiteSecondary`}>Enter your details below</div>
           </div>
@@ -268,6 +269,7 @@ const SingUpComponent: React.FC = () => {
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" 
               stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-user-icon lucide-user p_relative"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Sign Up</button>
           </div>
+          </section>
         </form>
       </main>
 

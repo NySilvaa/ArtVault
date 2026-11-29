@@ -1,0 +1,287 @@
+.storyPage{
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #0a142e;
+  overflow: hidden;
+  user-select: none;
+  z-index: 1;
+}
+
+/* Fundo desfocado (aparece só no desktop, atrás do cartão) */
+.ambient{
+  position: absolute;
+  inset: -10%;
+  opacity: 0.35;
+  filter: blur(60px) saturate(1.2);
+  pointer-events: none;
+
+  img{object-fit: cover;}
+}
+
+/******* CARTÃO DO STORY *******/
+.stage{
+  position: relative;
+  display: flex;                 /* novo: centraliza a pintura dentro do cartão */
+  justify-content: center;       /* novo */
+  align-items: center;           /* novo */
+  width: min(440px, 100vw);
+  height: min(92vh, 860px);
+  height: min(92dvh, 860px);
+  border-radius: 24px;
+  overflow: hidden;
+  background-color: #0a142e;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.imageWrap{
+  position: relative;            /* era absolute + inset: 0 */
+  flex: none;                    /* novo: impede o flex de encolher a pintura */
+  will-change: transform;
+}
+
+.artwork{
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.overlay{
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(10, 20, 46, 0.65) 0%,
+    transparent 22%,
+    transparent 42%,
+    rgba(10, 20, 46, 0.94) 100%
+  );
+}
+
+/******* BARRAS DE PROGRESSO E CABEÇALHO *******/
+.topBar{
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  padding: 14px 16px 0 16px;
+  z-index: 3;
+}
+
+.bars{
+  display: flex;
+  gap: 4px;
+}
+
+.bar{
+  flex: 1;
+  height: 3px;
+  border-radius: 3px;
+  background-color: rgba(255, 255, 255, 0.3);
+  overflow: hidden;
+}
+
+.barFill{
+  width: 100%;
+  height: 100%;
+  background-color: #D4AF37;
+  transform-origin: left center;
+}
+
+.header{
+  margin-top: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.brand{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #E5E7EB;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.close{
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  background-color: rgb(255 255 255 / 0.2);
+  color: #fff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: 0.4s;
+
+  &:hover{background-color: rgb(255 255 255 / 0.4);}
+}
+
+/******* TEXTO DO CAPÍTULO *******/
+.content{
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding: 0 24px 36px 24px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.kicker{
+  display: inline-block;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  color: #D4AF37;
+  padding-bottom: 5px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.5);
+}
+
+.title{
+  font-size: 2.4rem;
+  line-height: 1.1;
+  color: #D4AF37;
+  margin-bottom: 12px;
+}
+
+.text{
+  font-size: 0.98rem;
+  line-height: 1.7;
+  color: #e5e7ebd6;
+  max-width: 400px;
+}
+
+.cta{
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 22px;
+  padding: 1.1em 2.4em;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: #212b46;
+  background: linear-gradient(45deg, #D4AF37 30%, #d4a611);
+  border-radius: 45px;
+  box-shadow: 0px 8px 15px rgba(0, 0, 0, 0.25);
+  transition: all 0.3s ease 0s;
+  pointer-events: auto;
+
+  &:hover{
+    background: #e2bf4a;
+    transform: translateY(-5px);
+  }
+
+  &:active{transform: translateY(-1px);}
+}
+
+/******* SETAS LATERAIS (desktop) *******/
+.navBtn{
+  width: 48px;
+  height: 48px;
+  margin: 0 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background-color: rgb(255 255 255 / 0.12);
+  color: #fff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  transition: 0.4s;
+  z-index: 2;
+
+  &:hover{background-color: rgb(255 255 255 / 0.3);}
+
+  &:disabled{
+    opacity: 0.3;
+    cursor: default;
+  }
+}
+
+/* ======================= RESPONSIVIDADE ======================= */
+
+/* Altura de tela pequena (notebooks baixos, celular deitado) */
+@media (max-height: 640px) {
+  .title{
+    font-size: 1.6rem;
+    margin-bottom: 8px;
+  }
+
+  .text{
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+
+  .content{padding-bottom: 22px;}
+
+  .cta{
+    margin-top: 14px;
+    padding: 0.8em 1.8em;
+  }
+}
+
+/* Tablets pequenos / celulares: story ocupa a tela inteira */
+@media (max-width: 768px) {
+  .navBtn{display: none;}
+
+  .ambient{display: none;}
+
+  .stage{
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .title{font-size: 2rem;}
+
+  .content{padding: 0 20px 32px 20px;}
+}
+
+/* Celulares */
+@media (max-width: 480px) {
+  .title{font-size: 1.75rem;}
+
+  .text{
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+
+  .kicker{
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+  }
+
+  .brand{
+    font-size: 0.68rem;
+    letter-spacing: 1.5px;
+  }
+}
+
+/* Celulares muito pequenos */
+@media (max-width: 360px) {
+  .title{font-size: 1.5rem;}
+
+  .text{font-size: 0.85rem;}
+
+  .cta{
+    padding: 1em 1.8em;
+    font-size: 0.7rem;
+  }
+}
+
+@media (max-height: 640px) and (max-width: 768px) {
+  .title{font-size: 1.5rem;}
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .close, .navBtn, .cta{transition: none;}
+}

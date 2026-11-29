@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 import PaintingsComponent from "@/components/PaintingComponents/PaintingComponent";
 
 
-export default function PaintingPage(){
+export default function PaintingsPage(){
     return (<>
         <PaintingsComponent />
     </>)

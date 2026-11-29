@@ -2,6 +2,12 @@
     --pixel50: 50px;
 }
 
+.pageWp{
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
 .painters{padding: 90px 0;}
 
 .container{
@@ -68,7 +74,6 @@ h3.paintersName a{
 
 span.paintersDescription{font-size: 0.9rem;}
 
-
 @media (max-width: 1200px) {
   .painters{padding: 70px 0;}
 
@@ -89,7 +94,6 @@ span.paintersDescription{font-size: 0.9rem;}
   nav.paintersNav .container{
     flex-direction: column;
     align-items: flex-start;
-    gap: 15px;
   }
 
   p.paintersDescriptionTittle{
@@ -114,16 +118,19 @@ span.paintersDescription{font-size: 0.9rem;}
 
   h2.paintersTittle{
     font-size: 1.9rem;
+    margin-top: 50px;
   }
 
   p.paintersDescriptionTittle{
     font-size: 0.9rem;
   }
 
-  .paintersSection{margin-top: 45px;}
-
   .painters_wp{
     gap: 20px;
+  }
+
+  .btnBackPage{
+    left: 10px;
   }
 
   .painters_box{

@@ -18,7 +18,7 @@ export default function FormSectionArtBd(){
                 you aren&apos;t just logging in—you&apos;re stepping into a curated world of inspiration and privilege.
                 </p>
 
-                <Link href={"/LogIn"} className={styles.buttonForm_section}>
+                <Link href={"/login"} className={styles.buttonForm_section}>
                     <span className={styles.button__iconWrapper}>
                         <svg
                         viewBox="0 0 14 15"

@@ -25,7 +25,8 @@ export const metadata: Metadata = {
 export default function ArtVault_BrandingPage(){
 
     return (<>
-        <main className={styles.artBd}>
+        <section className={styles.pageWp}>
+            <main className={styles.artBd}>
 
             <Suspense fallback={"Carregando..."}>
                 <ArtVaultBg />
@@ -92,6 +93,7 @@ export default function ArtVault_BrandingPage(){
         </main>
         
         <Footer />
+        </section>
 
         <Script src="/js/interaction.artVaultBd.js" defer></Script>
     </>);

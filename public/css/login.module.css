@@ -361,7 +361,7 @@ svg.pwEye{
   .box_msgWp{
     right: 10px;
     left: 10px;
-    top: 10px;
+    top: 20px;
   }
 
   .box_msg{
@@ -383,7 +383,7 @@ svg.pwEye{
   }
 
   .mainLogin .heroWrapperLogIn{
-    height: 200px;
+    height: 400px;
   }
 
   .mainLogin .heroWrapperLogIn .hero{
@@ -405,6 +405,11 @@ svg.pwEye{
 
   .logIn_wrapper .logIn input{
     height: 3.5em;
+  }
+
+  .logIn_wrapper .logIn:hover,
+  .logIn_wrapper .logIn:focus-within {
+  transform: scaleX(1.05);
   }
 
   .action{
@@ -434,7 +439,7 @@ svg.pwEye{
   }
 
   .mainLogin .heroWrapperLogIn{
-    height: 150px;
+    height: 250px;
   }
 
   .mainLogin .heroWrapperLogIn .hero{
@@ -444,6 +449,14 @@ svg.pwEye{
 
   .contentWrapperLogIn{
     padding: 1.5em 6% 2em 6%;
+    position: relative;
+
+    .formContent{
+      width: 90%;
+      position: absolute;
+      top: -450px; left: 50%;
+      transform: translateX(-50%);
+    }
   }
 
   .contentWrapperLogIn .welcome h1{
@@ -476,13 +489,19 @@ svg.pwEye{
   }
 }
 
-@media (max-width: 360px) {
+@media (max-width: 380px) {
   .contentWrapperLogIn .welcome h1{
     font-size: 1.6rem;
   }
 
   .mainLogin .heroWrapperLogIn{
-    height: 120px;
+    height: 200px;
+  }
+
+  .contentWrapperLogIn{
+    .formContent{
+      top: -350px;
+    }
   }
 
   .mainLogin .heroWrapperLogIn .hero{

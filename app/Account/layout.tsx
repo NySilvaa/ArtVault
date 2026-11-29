@@ -31,8 +31,8 @@ export default function AccountLayout({
             case '/Account/AboutMe':
                 return 'About Me';
 
-            case '/Account/Configuration':
-                return 'Configuration';
+            case '/Account/UserConfiguration':
+                return 'User Config.';
 
             default:
                 return 'Premium'; 

@@ -207,7 +207,6 @@ export class PaintersResolver {
             const paintersData = await db
                 .collection("artists")
                 .find(filter)
-                .project(PAINTER_PROJECTION)
                 .limit(Math.min(limit, 100))
                 .toArray();
 

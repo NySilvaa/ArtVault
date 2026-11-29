@@ -436,7 +436,7 @@
   }
 
   .heroWrapperSignUp{
-    height: 200px;
+    height: 300px;
   }
 
   .signUpMain .heroWrapperSignUp .hero{
@@ -458,6 +458,11 @@
   .signUp_wrapper .signUp input{
     height: 3.5em;
   }
+
+  .signUp_wrapper .signUp:hover,
+.signUp_wrapper .signUp:focus-within {
+  transform: scaleX(1.05);
+}
 
   .modalPw{
     top: auto;
@@ -497,11 +502,23 @@
   }
 
   .heroWrapperSignUp{
-    height: 150px;
+    height: 250px;
   }
 
   .signUpMain .heroWrapperSignUp .hero{
     height: 130px;
+  }
+
+   .contentWrapperSignUp{
+    padding: 1.5em 6% 2em 6%;
+    position: relative;
+
+    .formContent{
+      width: 90%;
+      position: absolute;
+      top: -450px; left: 50%;
+      transform: translateX(-50%);
+    }
   }
 
   .contentWrapperSignUp{
@@ -542,13 +559,19 @@
   }
 }
 
-@media (max-width: 360px) {
+@media (max-width: 380px) {
   .contentWrapperSignUp .welcome h1{
     font-size: 1.6rem;
   }
 
+  .contentWrapperSignUp{
+    .formContent{
+      top: -350px;
+    }
+  }
+
   .heroWrapperSignUp{
-    height: 120px;
+    height: 200px;
   }
 
   .signUpMain .heroWrapperSignUp .hero{

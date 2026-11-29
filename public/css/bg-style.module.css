@@ -1,7 +1,7 @@
 .contemplation-active{display: none;}
 
 .closeCM{
-  position: fixed;
+  position: absolute;
   top: 40px; right: 100px;
 }
 
@@ -58,6 +58,7 @@
   position: relative; 
   cursor: pointer;
   height: 100vh;
+  width: 100vw;
 }
 
 nav.navigation{
@@ -131,7 +132,7 @@ nav.navigation{
     position: fixed;
     top: 30px;
     right: 40px;
-    z-index: 100000;
+    z-index: 7;
     background: transparent;
     border: none;
     cursor: pointer;
@@ -164,16 +165,19 @@ nav.navigation{
   stroke-dashoffset: -32.42;
 }
 
+
 .menu {
+  --menu-offset: 200px;
   position: fixed;
   top: -10px;
   right: 0;
-  width: min(900px, 100vw);
+  width: 900px;
   height: 100vh;
   background: linear-gradient(155deg, #212B46, #374772);
-  z-index: 99999;
+  z-index: 6;
   transform: translateX(100%);
   opacity: 0;
+  text-align: center;
   padding: 0 20px;
 
   transition:
@@ -181,13 +185,13 @@ nav.navigation{
     opacity .67s ease;
 
   ul{
-    margin-top: 100px;
+    margin-top: 9rem;
 
     li a{
       display: block;
       text-transform: uppercase;
       font-style: italic;
-      font-size: 5rem;
+      font-size: 4rem;
       margin-bottom: 30px;
       color: #D4AF37;
       letter-spacing: 2px;
@@ -325,6 +329,8 @@ section.descriptionImg_second{right: 50px; top: 40%;}
     top: 480px;
   }
 
+  .menu{ --menu-offset: 120px; }
+
   .menu ul li a{
     font-size: 3.8rem;
   }
@@ -368,6 +374,8 @@ section.descriptionImg_second{right: 50px; top: 40%;}
     top: 20px; right: 25px;
   }
 
+  .menu{ --menu-offset: 60px; }
+
   .menu ul{
     margin-top: 70px;
   }
@@ -387,20 +395,20 @@ section.descriptionImg_second{right: 50px; top: 40%;}
 
 @media (max-width: 768px) {
   nav.navigation{
-    flex-wrap: wrap;
     gap: 10px;
   }
 
-  .btnInteractive{
-    order: 3;
-    width: 100%;
+  .logoHome{
+    svg{
+      width: 30px;
+      height: 30px;
+    }
   }
 
   .btnInteractive ul.itemsMenu_btnInteractive{
-    justify-content: center;
-    width: 100%;
-    box-sizing: border-box;
-    margin-top: 10px;
+    li a{
+      font-size: 0.9rem;
+    }
   }
 
   .closeCM{
@@ -426,14 +434,17 @@ section.descriptionImg_second{right: 50px; top: 40%;}
 
   .menu{
     padding: 0 6%;
+    width: 100vw;
+    --menu-offset: 0px;
   }
 
   .menu ul{
     margin-top: 90px;
+    text-align: center;
   }
 
   .menu ul li a{
-    font-size: 2rem;
+    font-size: 1rem;
     margin-bottom: 16px;
   }
 
@@ -481,8 +492,17 @@ section.descriptionImg_second{right: 50px; top: 40%;}
     bottom: 14px;
   }
 
+ .btnInteractive ul.itemsMenu_btnInteractive{
+    position: relative;
+    left: -10px;
+
+    li a{
+      font-size: 0.8rem;
+    }
+  }
+
   .hamburger{
-    top: 12px; right: 12px;
+    top: 25px; right: 12px;
   }
 
   .hamburger svg{

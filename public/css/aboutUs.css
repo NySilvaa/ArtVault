@@ -79,7 +79,6 @@ nav.navigationAboutUs{
     &:active {transform: translateY(-1px);}
 }
 
-
 @media (max-width: 1200px) {
   .aboutUsDesc{
     padding: 40px 60px;
@@ -118,6 +117,33 @@ nav.navigationAboutUs{
 }
 
 @media (max-width: 768px) {
+  .aboutUsSection .navigationAboutUs{
+    padding: 10px;
+    flex-wrap: nowrap;
+    width: auto;
+
+    ul{
+      background-color: #a9aaaca3;
+      align-items: center;
+
+      li a{
+      font-size: 0.9rem;
+      line-height: 17px;
+      color: #E5E7EB;
+     }
+    }
+
+    .loginAcessBtn{
+      order: 3;
+      margin-top: 0;
+    }
+
+    .logo svg{
+      width: 30px;
+      height: 30px;
+    }
+  }
+
   .aboutUsBg{
     height: 40vh;
   }
@@ -158,7 +184,7 @@ nav.navigationAboutUs{
 
 @media (max-width: 480px) {
   .aboutUsBg{
-    height: 30vh;
+    height: 45vh;
   }
 
   .aboutUsDesc{
