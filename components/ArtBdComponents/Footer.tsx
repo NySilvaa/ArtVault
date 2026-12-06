@@ -1,6 +1,6 @@
 "use client";
 
-import { leotaroFree } from "@/app/layout"
+import { leotaroFree } from "@/libs/fonts";
 import styles from "@/public/css/art-vault-bd.module.css";
 import { motion, useScroll, useTransform } from "framer-motion";
 

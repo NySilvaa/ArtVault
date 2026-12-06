@@ -1,11 +1,12 @@
 "use client";
-import { motion } from 'framer-motion';
+import { motion, type AnimationControls } from "motion/react";
 import Image from 'next/image';
 import styles from "@/public/css/account.module.css";
 
+
 interface LettersInitialProps {
-  textControls: any;
-  imageControls: any;
+  textControls: AnimationControls;   // era any
+  imageControls: AnimationControls;
 }
 
 export default function LettersInitial({ textControls, imageControls }: LettersInitialProps) {
@@ -37,7 +38,7 @@ export default function LettersInitial({ textControls, imageControls }: LettersI
     },
     visible: { 
       opacity: 1, 
-      width: 170,
+      width: "auto",
       marginLeft: 15, 
       marginRight: 15,
       transition: { 
@@ -52,7 +53,7 @@ export default function LettersInitial({ textControls, imageControls }: LettersI
   };
 
   return (
-    <section className={`${styles.lettersInitial} lettersInital`}>
+    <section className={`${styles.lettersInitial} lettersInital`} aria-hidden="true">
       <motion.div
         variants={containerVariants}
         initial="hidden"
@@ -68,7 +69,7 @@ export default function LettersInitial({ textControls, imageControls }: LettersI
               animate={imageControls}
               style={{ overflow: 'hidden', display: 'flex', alignItems: 'center' }}
             >
-              <Image width={170} height={170} alt="img" src="/images/artvault-bg2.jpg" style={{ borderRadius: '8px', minWidth: '170px' }} priority />
+              <Image width={170} height={170} alt="" src="/images/artvault-bg2.jpg" style={{ borderRadius: '8px', minWidth: '170px' }} priority />
             </motion.div>
             <span>ful</span>
           </motion.h1>
@@ -84,7 +85,7 @@ export default function LettersInitial({ textControls, imageControls }: LettersI
               animate={imageControls}
               style={{ overflow: 'hidden', display: 'flex', alignItems: 'center' }}
             >
-              <Image width={170} height={170} alt="img" src="/images/artvault-bg3.jpg" style={{ borderRadius: '8px', minWidth: '170px' }} priority />
+              <Image width={170} height={170} alt="" src="/images/artvault-bg3.jpg" style={{ borderRadius: '8px', minWidth: '170px' }} priority />
             </motion.div>
             <span>first</span>
           </motion.h1>
@@ -101,7 +102,7 @@ export default function LettersInitial({ textControls, imageControls }: LettersI
               style={{ overflow: 'hidden', display: 'flex', alignItems: 'center' }}
             >
               {/* Note: Aqui o marginLeft da variante imageVariants cria o espaço após a palavra */}
-              <Image width={170} height={170} alt="img" src="/images/artvault-bg4.jpg" style={{ borderRadius: '8px', minWidth: '170px' }} priority />
+              <Image width={170} height={170} alt="" src="/images/artvault-bg4.jpg" style={{ borderRadius: '8px', minWidth: '170px' }} priority />
             </motion.div>
           </motion.h1>
         </div>

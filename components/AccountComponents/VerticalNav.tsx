@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { useState, useEffect, useRef, type MouseEvent } from "react";
 import styles from "@/public/css/account.module.css";
-import { satoshiBold } from "@/app/layout";
+import { satoshiBold } from "@/libs/fonts";
 import logout from "@/app/api/logout";
 
 const TRANSITION_MS = 600;

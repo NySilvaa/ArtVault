@@ -25,6 +25,6 @@ export async function consumePasswordResetToken(token: string): Promise<string |
   const userId = await redis.get<string>(key);
   if (!userId) return null;
 
-  await redis.del(key); // uso único
+  await redis.del(key);
   return userId;
 }

@@ -1,52 +1,37 @@
-import CursorComponent from "@/components/CursorComponent";
+import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
+
 import "./globals.css";
-import localFont from "next/font/local"
-import Script from "next/script";
+import CustomCursor from "@/components/CustomCursor";
+import { satoshiRegular } from "@/libs/fonts";
 
-// FONTS CONFIG
-export const satoshiRegular = localFont({
-  src: "../public/fonts/Satoshi-Medium.otf",
-  weight: "400",
-  style: "normal",
-  display: "swap"
-});
+const siteUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 
-export const satoshiLight = localFont({
-  src: "../public/fonts/Satoshi-Light.otf",
-  weight: "300",
-  style: "normal",
-  display: "swap"
-});
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  title: "Art Vault - Your Art Gallery",
+  description: "A digital art gallery to explore artists, paintings and the stories behind them.",
+  applicationName: "Art Vault",
+  openGraph: {
+    type: "website",
+    siteName: "Art Vault",
+    title: "Art Vault - Your Art Gallery",
+    description: "A digital art gallery to explore artists, paintings and the stories behind them.",
+    url: "/",
+  },
+  twitter: { card: "summary_large_image" },
+};
 
-export const satoshiBold = localFont({
-  src: "../public/fonts/Satoshi-Bold.otf",
-  weight: "600",
-  style: "normal",
-  display: "swap"
-});
+export const viewport: Viewport = {
+  themeColor: "#212b46",
+};
 
-export const leotaroFree = localFont({
-  src: "../public/fonts/Leotaro-Free.otf",
-  weight: "500",
-  style: "normal",
-  display: "swap",
-  variable: "--font-leotaro"
-});
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-
+export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="pt-BR">
+    <html lang="en">
       <body className={satoshiRegular.className}>
-          <CursorComponent />
-
-              {children}
-            <Script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></Script>
-            <Script src="/js/interactions.js" defer></Script>
+        <CustomCursor />
+        {children}
       </body>
     </html>
   );

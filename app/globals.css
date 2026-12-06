@@ -1,11 +1,5 @@
 @import "tailwindcss";
 
-*{
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
 body {
   background-color: #E5E7EB;
   cursor: none;
@@ -18,34 +12,50 @@ a{text-decoration: none;}
 
 ul{list-style: none;}
 
-input, input::before, input::after{appearance: none;}
+input, input::before, input::after, input:not([type="checkbox"]):not([type="radio"]){appearance: none;}
 
-button, input[type="submit"]{border: 0; outline: 0;}
+button, input[type="submit"]{border: 0;}
+
+:focus-visible{
+  outline: 2px solid #324e9b;
+  outline-offset: 2px;
+}
 
 .cursorDot {
   width: 10px;
   height: 10px;
-  background-color: white;
   position: fixed;
   top: 0;
   left: 0;
   border-radius: 50%;
   z-index: 9999;
   pointer-events: none;
+  background-color: rgb(33, 43, 70);
+  transition: background-color 0.3s ease;
 }
 
 .cursorOutline {
   width: 40px;
   height: 40px;
-  background-color: rgba(255, 255, 255, 0.3);
-  border: 1px solid rgba(255, 255, 255, 0.5);
   position: fixed;
   top: 0;
   left: 0;
   border-radius: 50%;
   z-index: 9998;
   pointer-events: none;
-  transform: translate(-50%, -50%);
+  background-color: rgba(36, 51, 92, 0.2);
+  border: 1px solid rgba(36, 51, 92, 0.4);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+  /* sem transform: o GSAP centraliza com xPercent/yPercent */
+}
+
+html[data-cursor="on-dark"] .cursorDot {
+  background-color: #ffffff;
+}
+
+html[data-cursor="on-dark"] .cursorOutline {
+  background-color: rgba(255, 255, 255, 0.3);
+  border-color: rgba(255, 255, 255, 0.5);
 }
 
 .loginAcessBtn{
@@ -115,4 +125,22 @@ button, input[type="submit"]{border: 0; outline: 0;}
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 2%;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .cursorDot, .cursorOutline { display: none; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html.custom-cursor,
+  html.custom-cursor * { cursor: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

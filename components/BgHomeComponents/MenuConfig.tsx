@@ -4,34 +4,25 @@ import { useState, useRef, useEffect, useCallback } from "react";
 
 export function useMenuConfig() {
   const [isOpen, setIsOpen] = useState(false);
-  const ref = useRef(null);
+  const ref = useRef<HTMLDivElement>(null);
 
   const toggle = useCallback(() => setIsOpen((prev) => !prev), []);
   const close = useCallback(() => setIsOpen(false), []);
 
   useEffect(() => {
-    function handleInteraction(event) {
-      if (ref.current && !ref.current.contains(event.target)) {
-        close();
-      }
-    }
+    if (!isOpen) return;
 
-    function handleKeyDown(event) {
-      if (event.key === "Escape") {
-        close();
-      }
-    }
+    const handlePointerDown = (event: PointerEvent) => {
+      if (ref.current && !ref.current.contains(event.target as Node)) close();
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
+    };
 
-    if (isOpen) {
-      document.addEventListener("mousedown", handleInteraction);
-      document.addEventListener("touchstart", handleInteraction);
-      
-      document.addEventListener("keydown", handleKeyDown);
-    }
-
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.removeEventListener("mousedown", handleInteraction);
-      document.removeEventListener("touchstart", handleInteraction);
+      document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [isOpen, close]);

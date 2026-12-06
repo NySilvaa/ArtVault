@@ -1,0 +1,27 @@
+/* components/RippleButton.module.css */
+.rippleHost {
+  position: relative;
+  overflow: hidden;
+}
+
+.ink {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+  transform: scale(0);
+  animation: ripple 600ms ease-out;
+  pointer-events: none;
+}
+
+@keyframes ripple {
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ink {
+    animation-duration: 1ms;
+  }
+}

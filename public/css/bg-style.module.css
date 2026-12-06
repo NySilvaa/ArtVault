@@ -1,4 +1,4 @@
-.contemplation-active{display: none;}
+.splineFallback{ position: absolute; inset: 0; background: #0a142e; }
 
 .closeCM{
   position: absolute;
@@ -7,14 +7,53 @@
 
 .btnCloseContemplationMode{
   position: relative;
-  display: inline-block;
+  display: grid;
+  place-items: center;
   margin: 20px;
-    cursor: pointer;
+  padding: 6px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(33, 43, 70, 0.6);
+  cursor: pointer;
   transition: 0.5s;
 
-  &:hover svg{
-    stroke: #f00;
-  }
+  &:hover svg{ stroke: #f00; }
+}
+
+.tooltipCloseContemplationMode{
+  width: 200px;
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0;
+  visibility: hidden;
+  background: #212B46;
+  color: #fff;
+  padding: 10px;
+  border-radius: 4px;
+  transition: opacity 0.3s, visibility 0.3s, top 0.3s;
+  z-index: 1;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.tooltipCloseContemplationMode::before{
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  border-width: 8px;
+  border-style: solid;
+  border-color: transparent transparent #212B46 transparent;
+  transform: translateX(-50%);
+}
+
+.btnCloseContemplationMode:hover .tooltipCloseContemplationMode,
+.btnCloseContemplationMode:focus-visible .tooltipCloseContemplationMode{
+  top: 140%;
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, -5px);
 }
 
 .tooltipCloseContemplationMode {
@@ -54,24 +93,26 @@
 }
 
 .homeBg{
-  background-color: #98c0c2; 
-  position: relative; 
-  cursor: pointer;
+  background-color: #98c0c2;
+  position: relative;
   height: 100vh;
-  width: 100vw;
+  height: 100dvh;
+  width: 100%;
 }
 
 nav.navigation{
   width: 100%;
+  max-width: 1300px;
+  margin: 0 auto;
   padding: 20px 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
   position: absolute;
-  left: 50%; top: 10px;
-  transform: translateX(-50%);
+  left: 0;
+  right: 0;
+  top: 10px;
   z-index: 1;
-  max-width: 1300px;
 }
 
 .btnInteractive ul.itemsMenu_btnInteractive{
@@ -106,37 +147,40 @@ nav.navigation{
 }
 
 .btnVisit{
-  display: inline-block;
+  display: grid;
+  place-items: center;
   width: 160px;
   height: 160px;
   border-radius: 50%;
-  line-height: 165px;
   font-size: 2.1rem;
   background-color: rgb(255 255 255 / 0.4);
-  text-align: center;
   border: 1px solid #fff;
   color: #212B46;
   position: absolute;
   right: 90px;
-  top: 550px;
+  bottom: clamp(24px, 12vh, 140px);
   transition: 0.4s;
   letter-spacing: 1px;
 
   &:hover{background-color: rgb(255 255 255 / 0.6);}
-
 }
 
 /******* ESTILIZAÇÃO DO MENU ********/
 .hamburger {
+  position: fixed;
+  top: 24px;
+  right: 40px;
+  z-index: 7;
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(33, 43, 70, 0.55);
   cursor: pointer;
-    position: fixed;
-    top: 30px;
-    right: 40px;
-    z-index: 7;
-    background: transparent;
-    border: none;
-    cursor: pointer;
 }
+
+.hamburger:focus-visible{ outline: 3px solid #fff; outline-offset: 3px; }
 
 .hamburger input {display: none;}
 
@@ -168,43 +212,51 @@ nav.navigation{
 
 .menu {
   --menu-offset: 200px;
+  --menu-item-size: 4rem;
+  --menu-item-gap: 30px;
   position: fixed;
-  top: -10px;
+  top: 0;
   right: 0;
   width: 900px;
   height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
   background: linear-gradient(155deg, #212B46, #374772);
   z-index: 6;
   transform: translateX(100%);
   opacity: 0;
   text-align: center;
   padding: 0 20px;
-
-  transition:
-    transform .67s ease,
-    opacity .67s ease;
+  transition: transform .67s ease, opacity .67s ease;
 
   ul{
     margin-top: 9rem;
 
-    li a{
-      display: block;
-      text-transform: uppercase;
-      font-style: italic;
-      font-size: 4rem;
-      margin-bottom: 30px;
-      color: #D4AF37;
-      letter-spacing: 2px;
-      font-weight: bold;
-      transition: 0.4s;
+    li{
+      a, button{
+        display: block;
+        width: 100%;
+        margin: 0 auto var(--menu-item-gap);
+        padding: 0;
+        background: none;
+        border: 0;
+        font-family: inherit;
+        font-size: var(--menu-item-size);
+        font-style: italic;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        text-align: center;
+        color: #D4AF37;
+        cursor: pointer;
+        transition: 0.4s;
 
-      &:hover{
-        color: #ffd754;
+        &:hover{ color: #ffd754; }
+        &:focus-visible{ outline: 2px solid #fff; outline-offset: 6px; }
       }
     }
   }
 }
-
 .hamburger.open svg {
   transform: rotate(-45deg);
 }
@@ -243,6 +295,25 @@ section.descriptionImg_second{right: 50px; top: 40%;}
   --gradient: linear-gradient(to bottom, #ffd341, #ffd13b, #ffd754);
   --color: #D4AF37;
 }
+
+.notiClose{
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 2;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.notiClose:focus-visible{ outline: 2px solid #fff; outline-offset: 2px; }
 
 .notification:before {
   position: absolute;
@@ -331,9 +402,7 @@ section.descriptionImg_second{right: 50px; top: 40%;}
 
   .menu{ --menu-offset: 120px; }
 
-  .menu ul li a{
-    font-size: 3.8rem;
-  }
+ .menu{ --menu-offset: 120px; --menu-item-size: 3.8rem; }
 }
 
 @media (max-width: 1024px) {
@@ -380,10 +449,7 @@ section.descriptionImg_second{right: 50px; top: 40%;}
     margin-top: 70px;
   }
 
-  .menu ul li a{
-    font-size: 3rem;
-    margin-bottom: 20px;
-  }
+  .menu{ --menu-offset: 60px; --menu-item-size: 3rem; --menu-item-gap: 20px; }
 
   section.descriptionImg_first{ left: 20px; bottom: 60px; }
   section.descriptionImg_second{ right: 20px; }
@@ -443,10 +509,7 @@ section.descriptionImg_second{right: 50px; top: 40%;}
     text-align: center;
   }
 
-  .menu ul li a{
-    font-size: 1rem;
-    margin-bottom: 16px;
-  }
+.menu{ --menu-item-size: 2.2rem; --menu-item-gap: 16px; }
 
   section.descriptionImg_first, section.descriptionImg_second{
     left: 5%; right: 5%;
@@ -475,7 +538,7 @@ section.descriptionImg_second{right: 50px; top: 40%;}
 @media (max-width: 640px) {
   .staggered_menu_panel { width: 100%;}
 
-    .menu ul li a{max-width: 300px;}
+   .menu ul li a, .menu ul li button{ max-width: 300px; }
 
   .staggered-menu-wrapper[data-open] .sm-logo-img {
     filter: invert(100%);
@@ -513,10 +576,7 @@ section.descriptionImg_second{right: 50px; top: 40%;}
     margin-top: 70px;
   }
 
-  .menu ul li a{
-    font-size: 1.5rem;
-    margin-bottom: 12px;
-  }
+ .menu{ --menu-item-size: 1.5rem; --menu-item-gap: 12px; }
 
   .tooltipCloseContemplationMode{
     width: 160px;
@@ -530,9 +590,7 @@ section.descriptionImg_second{right: 50px; top: 40%;}
 }
 
 @media (max-width: 360px) {
-  .menu ul li a{
-    font-size: 1.25rem;
-  }
+ .menu{ --menu-item-size: 1.25rem; }
 
   .btnVisit{
     width: 64px;

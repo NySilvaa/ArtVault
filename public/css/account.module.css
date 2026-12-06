@@ -199,7 +199,7 @@ p.desc{
   cursor: pointer;
   outline: none;
   display: inline-block;
-  margin-top: 10px;
+  margin-top: 38px;
 
     svg{
     vertical-align: middle;
@@ -268,6 +268,32 @@ span.content_color_desc{
   position: relative;
 }
 
+.rating_stars_container{ position: relative; }
+
+.rating_stars_container input:focus-visible + .star_label svg{
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.rating_card .btnChat{
+  margin-bottom: 20px;
+  margin-top: 10px;
+  background: #d4af37;
+  color: #212b46;
+}
+.rating_card .btnChat:hover{ background: #e8c44b; color: #212b46; }
+.rating_card .btnChat:disabled{ opacity: 0.6; cursor: default; transform: none; }
+
+.input_evaluation textarea{
+  background-color: #fff;
+  color: #212b46;
+  border-radius: 6px;
+}
+.input_evaluation textarea::placeholder{ color: #5b6275; }
+
+.feedbackError{ color: #fca5a5; font-size: 0.9rem; margin-top: 8px; text-align: center; }
+
 .text_wrapper {
   width: 100%;
   height: fit-content;
@@ -306,10 +332,6 @@ span.content_color_desc{
   width: 50px;
   height: auto;
   transition: fill 0.2s ease;
-}
-
-.rating_stars_container input {
-  display: none;
 }
 
 .rating_stars_container input:hover ~ .star_label svg,
@@ -365,7 +387,7 @@ span.content_color_desc{
     padding: 8px;
     border: 0;
     outline: 0;
-    color: #3d3d3d;
+    color: #E5E7EB;
     resize: none;
   }
 }
@@ -480,6 +502,9 @@ span.content_color_desc{
     align-items: center;
   }
 
+
+
+
 main.dashboardMain{
     flex-direction: column;
     justify-content: flex-start;
@@ -547,9 +572,22 @@ main.dashboardMain{
     flex-direction: column;
   }
 
-  .video{
-    height: 220px;
-  }
+.videoToggle{
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(10, 20, 46, 0.75);
+  color: #fff;
+  cursor: pointer;
+}
+.videoToggle:focus-visible{ outline: 2px solid #fff; outline-offset: 2px; }
 
   .rating_card{
     padding: 20px;

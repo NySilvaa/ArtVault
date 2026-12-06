@@ -1,7 +1,16 @@
 'use client';
 
 import { useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion, useScroll, useTransform, type MotionValue } from 'motion/react';
+
+interface GalleryItem { id: string; title: string; content: string; }
+
+interface CardProps {
+  index: number;
+  item: GalleryItem;
+  progress: MotionValue<number>;
+  total: number;
+}
 
 import Image from 'next/image';
 
@@ -45,7 +54,7 @@ export default function RotatingDeck() {
   );
 }
 
-const Card = ({ index, item, progress, total }: any) => {
+const Card = ({ index, item, progress, total }: CardProps) =>  {
   const totalSteps = total - 1; 
 
   // Arrays que vão alimentar o useTransform do Framer Motion
@@ -100,12 +109,12 @@ const Card = ({ index, item, progress, total }: any) => {
   const zIndex = useTransform(zIndexRaw, (val) => Math.round(val));
 
   return (
-    <motion.div
-      style={{ x, y, scale, rotate, opacity, zIndex: zIndex as any }}
-      className={`absolute flex h-[60vh] w-[85vw] max-w-sm flex-col items-center justify-between rounded-3xl p-6 shadow-2xl ${item.color} border border-white/10`}
+     <motion.div
+      style={{ x, y, scale, rotate, opacity, zIndex }}
+      className="absolute flex h-[60vh] w-[85vw] max-w-sm flex-col items-center justify-between rounded-3xl p-6 shadow-2xl border border-white/10"
     >
       <div className="w-full h-full rounded-2xl mb-4 flex items-center justify-center border border-white/5 shadow-inner boxGallery">
-        <Image src={item.content} width={750} height={750} alt={item.title} />
+        <Image src={item.content} width={750} height={750} sizes="(max-width: 640px) 85vw, 384px" alt={item.title} />
       </div>
     </motion.div>
   );

@@ -7,5 +7,5 @@ export default async function logout(){
     const cookie = await cookies();
 
     cookie.delete("token");
-    redirect("/login");
+    redirect("/Login");
 }

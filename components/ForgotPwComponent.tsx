@@ -8,6 +8,7 @@ import styles from "@/public/css/forgotPassword.module.css";
 
 import { useActionState } from "react";
 import { requestPasswordResetAction } from "@/app/actions/passwordReset";
+import { ROUTES } from "@/libs/route";
 
 export default function ForgotPasswordComponent(){
      const [state, formAction, isPending] = useActionState(requestPasswordResetAction, null);
@@ -32,7 +33,7 @@ export default function ForgotPasswordComponent(){
 
                     <p className={styles.signup_link}>
                         Don&apos;t have an account? 
-                        <Link href="/signUp" className={`${styles.signup_link} ${styles.link}`}> Sign up now</Link>
+                        <Link href={ROUTES.signUp} className={`${styles.signup_link} ${styles.link}`}> Sign up now</Link>
                     </p>
                 </div>
             </div>

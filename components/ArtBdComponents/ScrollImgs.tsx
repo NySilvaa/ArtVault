@@ -1,172 +1,77 @@
 "use client";
 
-/// COMPONENTS
-import { ScrollImgConfig } from "./ScrollImgConfig";
-
-////// REACT E NEXT
 import { useRef } from "react";
 import Image from "next/image";
 
-//// FONTS E ESTILOS
-import { leotaroFree } from "@/app/layout";
+import { useScrollImgConfig } from "./ScrollImgConfig";
+import { leotaroFree } from "@/libs/fonts";
 import styles from "@/public/css/art-vault-bd.module.css";
 
+const PAINTINGS = {
+  wine: { title: "The Glass of Wine", src: "/images/paintings/the-glass-of-wine.jpg" },
+  interrupted: { title: "Girl Interrupted in her Music", src: "/images/paintings/girl-interrupted-at-her-music.jpg" },
+  maid: { title: "Mistress and Maid", src: "/images/paintings/mistress-and-maid.jpg" },
+  guitar: { title: "The Guitar Player", src: "/images/paintings/the-guitar-player.jpg" },
+  diana: { title: "Diana and her Companions", src: "/images/paintings/diana-and-her-companions.jpg" },
+  geographer: { title: "The Geographer", src: "/images/paintings/the-geographer.jpg" },
+  glass: { title: "The Girl with a Wine Glass", src: "/images/paintings/the-girl-with-a-wine-glass.jpg" },
+  officer: { title: "Officer and Laughing Girl", src: "/images/paintings/officer-and-laughing-girl.jpg" },
+  lacemaker: { title: "The Lacemaker", src: "/images/paintings/the-lacemaker.jpg" },
+  delft: { title: "View of Delft", src: "/images/paintings/view-of-delft.jpg" },
+  pearl: { title: "Girl with a Pearl Earring", src: "/images/paintings/girl-with-a-pearl-earring.jpg" },
+  milkmaid: { title: "The Milkmaid", src: "/images/paintings/the-milkmaid.png" },
+  astronomer: { title: "The Astronomer", src: "/images/paintings/the-astronomer.jpg" },
+  lesson: { title: "The Music Lesson", src: "/images/paintings/the-music-lesson.jpg" },
+  painting: { title: "The Art of Painting", src: "/images/paintings/the-art-of-painting.jpg" },
+} as const;
+
+type PaintingKey = keyof typeof PAINTINGS;
+
+const COLUMNS: PaintingKey[][] = [
+  ["wine", "interrupted", "maid", "guitar", "diana", "geographer", "glass", "officer", "lacemaker", "delft"],
+  ["pearl", "milkmaid", "astronomer", "lesson", "painting", "wine", "interrupted", "maid", "guitar", "diana"],
+  ["diana", "geographer", "glass", "officer", "lacemaker", "milkmaid", "astronomer", "lesson", "painting", "wine"],
+];
 
 export default function ScrollImgs() {
   const containerRef = useRef<HTMLDivElement>(null);
 
-  ScrollImgConfig(containerRef);
+  useScrollImgConfig(containerRef);
+
+  const seen = new Set<PaintingKey>();
 
   return (
-    <section 
-      className={`${styles.colScroll} ${leotaroFree.className} bg`} 
-      ref={containerRef} 
-      style={{ overflow: 'hidden' }}
+    <section
+      className={`${styles.colScroll} ${leotaroFree.className}`}
+      ref={containerRef}
+      style={{ overflow: "hidden" }}
     >
-     
-     <div className={`${styles.colScroll__box} colScroll__box`}>
-      <div className={`${styles.colScroll__list} colScroll__list`}>
-        <figure className={styles.colScroll__item}>
-          <Image width={200} height={200} className={styles.colScroll__img} src="https://assets.codepen.io/204808/Het-glas-wijn_edited_Vermeer-1-1230x1066.jpg" alt="The Glass of Wine" />
-          <figcaption className={styles.colScroll__title}>The Glass of Wine</figcaption>
-        </figure>
-        <figure className={styles.colScroll__item}>
-          <Image width={200} height={200} className={styles.colScroll__img} src="https://assets.codepen.io/204808/Vermeer_Girl_Interrupted_at_Her_Music.jpg" alt="Girl Interrupted in her Music" />
-          <figcaption className={styles.colScroll__title}>Girl Interrupted in her Music</figcaption>
-        </figure>
-        <figure className={styles.colScroll__item}>
-          <Image width={200} height={200} className={styles.colScroll__img} src="https://assets.codepen.io/204808/Vermeer_Lady_Maidservant_Holding_Letter.jpg" alt="Mistress and Maid" />
-          <figcaption className={styles.colScroll__title}>Mistress and Maid</figcaption>
-        </figure>
-        <figure className={styles.colScroll__item}>
-          <Image width={200} height={200} className={styles.colScroll__img} src="https://assets.codepen.io/204808/Jan_Vermeer_van_Delft_013.jpg" alt="The Guitar Player" />
-          <figcaption className={styles.colScroll__title}>The Guitar Player</figcaption>
-        </figure>
-        <figure className={styles.colScroll__item}>
-          <Image width={200} height={200} className={styles.colScroll__img} src="https://assets.codepen.io/204808/960px-Vermeer_-_Diana_and_Her_Companions.jpg" alt="Diana and her Companions" />
-          <figcaption className={styles.colScroll__title}>Diana and her Companions</figcaption>
-        </figure>
-        <figure className={styles.colScroll__item}>
-          <Image width={200} height={200} className={styles.colScroll__img} src="https://assets.codepen.io/204808/Johannes_Vermeer_-_The_Geographer_-_Google_Art_Project.jpg" alt="The Geographer" />
-          <figcaption className={styles.colScroll__title}>The Geographer</figcaption>
-        </figure>
-        <figure className={styles.colScroll__item}>
-          <Image width={200} height={200} className={styles.colScroll__img} src="https://assets.codepen.io/204808/Johannes_Vermeer_-_A_Lady_and_Two_Gentlemen_-_WGA24639.jpg" alt="The Girl with a Wine Glass" />
-          <figcaption className={styles.colScroll__title}>The Girl with a Wine Glass</figcaption>
-        </figure>
-        <figure className={styles.colScroll__item}>
-          <Image width={200} height={200} className={styles.colScroll__img} src="https://assets.codepen.io/204808/Johannes_Vermeer_-_De_Soldaat_en_het_Lachende_Meisje_-_Google_Art_Project.jpg" alt="Officer and Laughing Girl" />
-          <figcaption className={styles.colScroll__title}>Officer and Laughing Girl</figcaption>
-        </figure>
-        <figure className={styles.colScroll__item}>
-          <Image width={200} height={200} className={styles.colScroll__img} src="https://assets.codepen.io/204808/Johannes_Vermeer_-_The_lacemaker_%28c.1669-1671%29.jpg" alt="The Lacemaker" />
-          <figcaption className={styles.colScroll__title}>The Lacemaker</figcaption>
-        </figure>
-        <figure className={styles.colScroll__item}>
-          <Image width={200} height={200} className={styles.colScroll__img} src="https://assets.codepen.io/204808/960px-Vermeer-view-of-delft.jpg" alt="View of Delft" />
-          <figcaption className={styles.colScroll__title}>View of Delft</figcaption>
-        </figure>
-      </div>{/* colScroll__list */}
-    </div>{/* colScroll__box */}
+      {COLUMNS.map((column, columnIndex) => (
+        <div key={columnIndex} className={`${styles.colScroll__box} colScroll__box`}>
+          <div className={`${styles.colScroll__list} colScroll__list`}>
+            {column.map((key, itemIndex) => {
+              const painting = PAINTINGS[key];
+              const isRepeat = seen.has(key);
+              seen.add(key);
 
-    <div className={`${styles.colScroll__box} colScroll__box`}>
-      <div className={`${styles.colScroll__list} colScroll__list`}>
-        <figure className={styles.colScroll__item}>
-          <Image width={200} height={200} className={styles.colScroll__img} src="https://assets.codepen.io/204808/Meisje_met_de_parel.jpg" alt="Girl with a Pearl Earring" />
-          <figcaption className={styles.colScroll__title}>Girl with a Pearl Earring</figcaption>
-        </figure>
-        <figure className={styles.colScroll__item}>
-          <Image width={200} height={200} className={styles.colScroll__img} src="https://assets.codepen.io/204808/Johannes_Vermeer_-_Het_melkmeisje_-_Google_Art_Project.png" alt="The Milkmaid" />
-          <figcaption className={styles.colScroll__title}>The Milkmaid</figcaption>
-        </figure>
-        <figure className={styles.colScroll__item}>
-          <Image width={200} height={200} className={styles.colScroll__img} src="https://assets.codepen.io/204808/Johannes_Vermeer_-_The_Astronomer_-_1668.jpg" alt="The Astronomer" />
-          <figcaption className={styles.colScroll__title}>The Astronomer</figcaption>
-        </figure>
-        <figure className={styles.colScroll__item}>
-          <Image width={200} height={200} className={styles.colScroll__img} src="https://assets.codepen.io/204808/Johannes_Vermeer_-_Lady_at_the_Virginal_with_a_Gentleman%2C_-The_Music_Lesson-_-_Google_Art_Project.jpg" alt="The Music Lesson" />
-          <figcaption className={styles.colScroll__title}>The Music Lesson</figcaption>
-        </figure>
-        <figure className={styles.colScroll__item}>
-          <Image width={200} height={200} className={styles.colScroll__img} src="https://assets.codepen.io/204808/Jan_Vermeer_-_The_Art_of_Painting_-_Google_Art_Project.jpg" alt="The Art of Painting" />
-          <figcaption className={styles.colScroll__title}>The Art of Painting</figcaption>
-        </figure>
-        <figure className={styles.colScroll__item}>
-          <Image width={200} height={200} className={styles.colScroll__img} src="https://assets.codepen.io/204808/Het-glas-wijn_edited_Vermeer-1-1230x1066.jpg" alt="The Glass of Wine" />
-          <figcaption className={styles.colScroll__title}>The Glass of Wine</figcaption>
-        </figure>
-        <figure className={styles.colScroll__item}>
-          <Image width={200} height={200} className={styles.colScroll__img} src="https://assets.codepen.io/204808/Vermeer_Girl_Interrupted_at_Her_Music.jpg" alt="Girl Interrupted in her Music" />
-          <figcaption className={styles.colScroll__title}>Girl Interrupted in her Music</figcaption>
-        </figure>
-        <figure className={styles.colScroll__item}>
-          <Image width={200} height={200} className={styles.colScroll__img} src="https://assets.codepen.io/204808/Vermeer_Lady_Maidservant_Holding_Letter.jpg" alt="Mistress and Maid" />
-          <figcaption className={styles.colScroll__title}>Mistress and Maid</figcaption>
-        </figure>
-        <figure className={styles.colScroll__item}>
-          <Image width={200} height={200} className={styles.colScroll__img} src="https://assets.codepen.io/204808/Jan_Vermeer_van_Delft_013.jpg" alt="The Guitar Player" />
-          <figcaption className={styles.colScroll__title}>The Guitar Player</figcaption>
-        </figure>
-        <figure className={styles.colScroll__item}>
-          <Image width={200} height={200} className={styles.colScroll__img} src="https://assets.codepen.io/204808/960px-Vermeer_-_Diana_and_Her_Companions.jpg" alt="Diana and her Companions" />
-          <figcaption className={styles.colScroll__title}>Diana and her Companions</figcaption>
-        </figure>
-      </div>{/* colScroll__list */}
-    </div>{/* colScroll__box */}
-
-    <div className={`${styles.colScroll__box} colScroll__box`}>
-      <div className={`${styles.colScroll__list} colScroll__list`}>
-        <figure className={styles.colScroll__item}>
-          <Image width={200} height={200} className={styles.colScroll__img} src="https://assets.codepen.io/204808/960px-Vermeer_-_Diana_and_Her_Companions.jpg" alt="Diana and her Companions" />
-          <figcaption className={styles.colScroll__title}>Diana and her Companions</figcaption>
-        </figure>
-
-        <figure className={styles.colScroll__item}>
-          <Image width={200} height={200} className={styles.colScroll__img} src="https://assets.codepen.io/204808/Johannes_Vermeer_-_The_Geographer_-_Google_Art_Project.jpg" alt="The Geographer" />
-          <figcaption className={styles.colScroll__title}>The Geographer</figcaption>
-        </figure>
-
-        <figure className={styles.colScroll__item}>
-          <Image width={200} height={200} className={styles.colScroll__img} src="https://assets.codepen.io/204808/Johannes_Vermeer_-_A_Lady_and_Two_Gentlemen_-_WGA24639.jpg" alt="The Girl with a Wine Glass" />
-          <figcaption className={styles.colScroll__title}>The Girl with a Wine Glass</figcaption>
-        </figure>
-
-        <figure className={styles.colScroll__item}>
-          <Image width={200} height={200} className={styles.colScroll__img} src="https://assets.codepen.io/204808/Johannes_Vermeer_-_De_Soldaat_en_het_Lachende_Meisje_-_Google_Art_Project.jpg" alt="Officer and Laughing Girl" />
-          <figcaption className={styles.colScroll__title}>Officer and Laughing Girl</figcaption>
-        </figure>
-
-        <figure className={styles.colScroll__item}>
-          <Image width={200} height={200} className={styles.colScroll__img} src="https://assets.codepen.io/204808/Johannes_Vermeer_-_The_lacemaker_%28c.1669-1671%29.jpg" alt="The Lacemaker" />
-          <figcaption className={styles.colScroll__title}>The Lacemaker</figcaption>
-        </figure>
-
-        <figure className={styles.colScroll__item}>
-          <Image width={200} height={200} className={styles.colScroll__img} src="https://assets.codepen.io/204808/Johannes_Vermeer_-_Het_melkmeisje_-_Google_Art_Project.png" alt="The Milkmaid" />
-          <figcaption className={styles.colScroll__title}>The Milkmaid</figcaption>
-        </figure>
-
-        <figure className={styles.colScroll__item}>
-          <Image width={200} height={200} className={styles.colScroll__img} src="https://assets.codepen.io/204808/Johannes_Vermeer_-_The_Astronomer_-_1668.jpg" alt="The Astronomer" />
-          <figcaption className={styles.colScroll__title}>The Astronomer</figcaption>
-        </figure>
-
-        <figure className={styles.colScroll__item}>
-          <Image width={200} height={200} className={styles.colScroll__img} src="https://assets.codepen.io/204808/Johannes_Vermeer_-_Lady_at_the_Virginal_with_a_Gentleman%2C_-The_Music_Lesson-_-_Google_Art_Project.jpg" alt="The Music Lesson" />
-          <figcaption className={styles.colScroll__title}>The Music Lesson</figcaption>
-        </figure>
-
-        <figure className={styles.colScroll__item}>
-          <Image width={200} height={200} className={styles.colScroll__img} src="https://assets.codepen.io/204808/Jan_Vermeer_-_The_Art_of_Painting_-_Google_Art_Project.jpg" alt="The Art of Painting" />
-          <figcaption className={styles.colScroll__title}>The Art of Painting</figcaption>
-        </figure>
-
-        <figure className={styles.colScroll__item}>
-          <Image width={200} height={200} className={styles.colScroll__img} src="https://assets.codepen.io/204808/Het-glas-wijn_edited_Vermeer-1-1230x1066.jpg" alt="The Glass of Wine" />
-          <figcaption className={styles.colScroll__title}>The Glass of Wine</figcaption>
-        </figure>
-      </div>{/* colScroll__list */}
-    </div>{/* colScroll__box */}
+              return (
+                // repetições existem só pelo efeito visual: leitores de tela ignoram
+                <figure key={`${key}-${itemIndex}`} className={styles.colScroll__item} aria-hidden={isRepeat || undefined}>
+                  <Image
+                    width={600}
+                    height={700}
+                    sizes="(max-width: 480px) 60vw, (max-width: 768px) 40vw, 25vw"
+                    className={styles.colScroll__img}
+                    src={painting.src}
+                    alt="" /* a legenda já descreve a obra */
+                  />
+                  <figcaption className={styles.colScroll__title}>{painting.title}</figcaption>
+                </figure>
+              );
+            })}
+          </div>
+        </div>
+      ))}
     </section>
   );
 }

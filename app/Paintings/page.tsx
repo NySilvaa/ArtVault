@@ -1,3 +1,5 @@
+import PaintingsComponent from "@/components/PaintingComponents/PaintingComponent";
+import { getFeaturedArtistAction } from "@/app/actions/artworkSearch";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -5,11 +7,8 @@ export const metadata: Metadata = {
   description: "The Best Paintings of the World",
 };
 
-import PaintingsComponent from "@/components/PaintingComponents/PaintingComponent";
-
-
-export default function PaintingsPage(){
-    return (<>
-        <PaintingsComponent />
-    </>)
+export default async function PaintingsPage() {
+  const initialArtist = await getFeaturedArtistAction();
+  
+  return <PaintingsComponent initialArtist={initialArtist} />;
 }

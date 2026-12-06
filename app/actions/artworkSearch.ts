@@ -1,25 +1,18 @@
 "use server";
 
 import { graphqlRequest } from "../api/graphql/client";
+import type { ArtistWithArtworks, ArtworkResult } from "@/app/actions/types/artists";
 
-interface SearchArtworksResult {
-  searchArtworks: Array<{
-    id: string;
-    title: string;
-    image: string;
-    artist_id: string;
-    artist_name: string;
-  }>;
-}
-
-export async function searchArtworksAction(authorSearch: string, artSearch: string) {
-  const result = await graphqlRequest<SearchArtworksResult>(
+export async function searchArtworksAction(
+  authorSearch: string,
+  artSearch: string
+): Promise<{ data: ArtworkResult[]; error: string | null }> {
+  const result = await graphqlRequest<{ searchArtworks: ArtworkResult[] }>(
     `
       query SearchArtworks($authorSearch: String, $artSearch: String) {
         searchArtworks(authorSearch: $authorSearch, artSearch: $artSearch) {
           id
           title
-          image
           artist_id
           artist_name
         }
@@ -30,24 +23,14 @@ export async function searchArtworksAction(authorSearch: string, artSearch: stri
 
   if (!result.success) {
     console.error("Erro na busca de obras:", result.error);
-    return [];
+    return { data: [], error: result.error };
   }
 
-  return result.data.searchArtworks;
+  return { data: result.data.searchArtworks, error: null };
 }
 
-interface GetArtistWithArtworksResult {
-  getArtistWithArtworks: {
-    id: string;
-    stage_name: string;
-    bio: string;
-    cover_photo: string;
-    artworks: Array<{ id: string; title: string; image: string }>;
-  };
-}
-
-export async function getArtistWithArtworksAction(artistId: string) {
-  const result = await graphqlRequest<GetArtistWithArtworksResult>(
+export async function getArtistWithArtworksAction(artistId: string): Promise<ArtistWithArtworks | null> {
+  const result = await graphqlRequest<{ getArtistWithArtworks: ArtistWithArtworks }>(
     `
       query GetArtistWithArtworks($artistId: String!) {
         getArtistWithArtworks(artistId: $artistId) {
@@ -72,4 +55,19 @@ export async function getArtistWithArtworksAction(artistId: string) {
   }
 
   return result.data.getArtistWithArtworks;
+}
+
+// Artista que abre a página: o que tem mais obras cadastradas
+export async function getFeaturedArtistAction(): Promise<ArtistWithArtworks | null> {
+  const list = await graphqlRequest<{ getPaintersData: Array<{ id: string; artworks: number }> }>(
+    `query { getPaintersData(limit: 100) { id artworks } }`,
+    {}
+  );
+
+  if (!list.success) return null;
+
+  const featured = [...list.data.getPaintersData].sort((a, b) => b.artworks - a.artworks)[0];
+  if (!featured || featured.artworks === 0) return null;
+
+  return getArtistWithArtworksAction(featured.id);
 }

@@ -1,8 +1,11 @@
-main.dashboardMain{overflow-y: hidden;}
-
+/* ---------- Layout ---------- */
 .container{
-  max-height: 600px;
-  overflow: auto;
+  /* Acompanha a altura da tela; o 260px é a altura do título + margem. Ajuste se o título mudar */
+  max-height: min(600px, calc(100dvh - 260px));
+  min-height: 320px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
 }
 
 .panel_content {
@@ -19,63 +22,70 @@ main.dashboardMain{overflow-y: hidden;}
   margin-bottom: 30px;
 }
 
-#mainImg, #secondImg, #thirdImg{display: none;}
+/* Hover só com mouse: no celular o efeito ficava "preso" depois do toque */
+@media (hover: hover) and (pointer: fine) {
+  .content_card:hover {
+    background: linear-gradient(145deg, #243051, #142962);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  }
+}
 
 .profile_wp{
   gap: 20px;
   justify-content: space-between;
 }
 
-button.file {
-  border: none;
+/* ---------- Botão de escolher arquivo (agora é um <label>) ---------- */
+.file {
+  position: relative;          /* o input sr-only fica ancorado aqui, sem rolar a caixa ao focar */
+  align-items: center;
   padding: 0.75rem 1.5rem;
   font-size: 0.75rem;
   line-height: 1rem;
   font-weight: 700;
   cursor: pointer;
   text-transform: uppercase;
-  vertical-align: middle;
-  align-items: center;
   border-radius: 0.5rem;
   user-select: none;
   gap: 0.75rem;
+  min-width: 0;
   box-shadow:
     0 4px 6px -1px #488aec31,
     0 2px 4px -1px #488aec17;
   transition: all 0.6s ease;
+}
 
-  &:hover {
+.file:hover {
   box-shadow:
     0 10px 15px -3px #488aec4f,
     0 4px 6px -2px #488aec17;
 }
 
-    &:focus,
-    &:active {
-      opacity: 0.85;
-      box-shadow: none;
-    }
-
-svg {
-  width: 1.25rem;
-  height: 1.25rem;
+.file:active {
+  opacity: 0.85;
+  box-shadow: none;
 }
 
+.file:focus-within { outline: 3px solid #ffffff; outline-offset: 2px; }
+.file[aria-disabled="true"] { opacity: 0.5; pointer-events: none; }
+.file svg { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
+
+.fileName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 span.warning{
-    color: #bebebe9a;
-    margin-top: 10px;
-    margin-left: 10px;
+  color: rgba(255, 255, 255, 0.72);   /* era #bebebe9a (~3,6:1) */
+  margin-top: 10px;
+  margin-left: 10px;
 }
 
-.content_card:hover {
-  background: linear-gradient(145deg, #243051, #142962);
-  border-color: #173997;
-  transform: translateY(-2px);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-}
-
+/* ---------- Cabeçalho do card ---------- */
 .card_header {
   align-items: center;
   gap: 12px;
@@ -106,12 +116,7 @@ span.warning{
   font-weight: 600;
 }
 
-.card_text {
-  color: rgba(255, 255, 255, 0.5);
-  font-size: 0.9rem;
-  line-height: 1.7;
-}
-
+/* ---------- Campos ---------- */
 .toggle_group {
   flex-direction: column;
   gap: 16px;
@@ -126,7 +131,7 @@ span.warning{
 }
 
 .content_card:last-of-type .toggle_item{
-    gap: 10px;
+  gap: 10px;
   flex-direction: column;
 }
 
@@ -136,156 +141,96 @@ span.warning{
 }
 
 .toggle_info p {
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(255, 255, 255, 0.7);    /* era 0.4 (~3,5:1) */
   font-size: 0.8rem;
   margin-top: 2px;
 }
 
 .form {
- --width-of-input: 400px;
- --border-height: 1px;
- --border-before-color: rgba(221, 221, 221, 0.39);
- --border-after-color: #5891ff;
- --input-hovered-color: #4985e01f;
- width: var(--width-of-input);
+  --width-of-input: 400px;
+  --border-height: 1px;
+  --border-before-color: rgba(221, 221, 221, 0.39);
+  --border-after-color: #5891ff;
+  --input-hovered-color: #4985e01f;
+  position: relative;                  /* a linha animada (.input_border) se ancora aqui */
+  width: var(--width-of-input);
 }
 
 .input {
- font-size: 0.9rem;
- background-color: transparent;
- box-sizing: border-box;
- padding-inline: 0.5em;
- padding-block: 0.7em;
- border: none;
- border-bottom: var(--border-height) solid var(--border-before-color);
+  font-size: 0.9rem;
+  background-color: transparent;
+  box-sizing: border-box;
+  padding-inline: 0.5em;
+  padding-block: 0.7em;
+  border: none;
+  border-bottom: var(--border-height) solid var(--border-before-color);
 }
 
 .input_border {
- background: var(--border-after-color);
- width: 0%;
- height: 2px;
- bottom: 0;
- left: 0;
- transition: 0.3s;
+  background: var(--border-after-color);
+  width: 0%;
+  height: 2px;
+  bottom: 0;
+  left: 0;
+  transition: 0.3s;
 }
 
 input.input{
   &:hover {background: var(--input-hovered-color);}
 
-  &:focus {outline: none;}   
+  &:focus {outline: none;}
 
   &:focus ~ .input_border {width: 100%;}
+
+  &:disabled {opacity: 0.6; cursor: not-allowed;}
 }
 
-button#changements {
+/* ---------- Botão de salvar ---------- */
+button.changements {
   bottom: 40px; right: 40px;
   padding: 1em 2.5em;
   border: 0;
   border-radius: 100px;
-  font-weight: Bold;
+  font-weight: bold;
   transition: all 0.5s;
-  -webkit-transition: all 0.5s;
   cursor: pointer;
   text-transform: uppercase;
   letter-spacing: 1px;
   font-size: 0.8rem;
 
-    svg{
+  svg{
     vertical-align: middle;
     display: inline-block;
-    top: -2px;
   }
 
-      &:hover {
-      background-color: #e8c44b;
-      box-shadow: 0 0 20px #d0aa2ec2;
-      transform: scale(1.1);
-    }
-
-      &:active {
-      background-color: #3d94cf;
-      transition: all 0.25s;
-      -webkit-transition: all 0.25s;
-      box-shadow: none;
-      transform: scale(0.98);
-    }
-}
-
-@keyframes shimmer {
-  0% {
-    background-position: -200% 0;
+  &:hover {
+    background-color: #e8c44b;
+    box-shadow: 0 0 20px #d0aa2ec2;
+    transform: scale(1.1);
   }
-  100% {
-    background-position: 200% 0;
+
+  &:active {
+    background-color: #b8921f;         /* era #3d94cf (azul) */
+    transition: all 0.25s;
+    box-shadow: none;
+    transform: scale(0.98);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+    pointer-events: none;              /* sem hover nem clique enquanto salva */
   }
 }
 
-.shimmer {
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.1),
-    transparent
-  );
-  background-size: 200% 100%;
-  animation: shimmer 2s infinite;
-}
+/* ---------- Mensagens de status ---------- */
+.statusMsg{ margin-top: 12px; font-size: 0.9rem; }
+.statusError{ color: #fca5a5; }
+.statusSuccess{ color: #6ee7b7; }
 
+/* ---------- Responsivo ---------- */
 @media (max-width: 1200px) {
-  .form {
-    --width-of-input: 100%;
-  }
-
-  
-    main.dashboardMain{
-    flex-direction: column;
-    height: auto;
-    min-height: 100vh;
-    overflow-x: visible;
-  }
-
-  .dashboardMain aside.asideDash{
-    height: auto;
-    width: 100%;
-    order: 2;
-    margin-top: 20px;
-  }
-
-  .asideDash ul{
-    flex-direction: row;
-    flex-wrap: wrap;
-    overflow-x: auto;
-  }
-
-  .asideDash ul li{
-    width: 100%;
-    height: auto;
-    writing-mode: horizontal-tb;
-    rotate: 0deg;
-    padding: 14px 10px;
-    white-space: normal;
-    flex: 1 0 auto;
-    text-align: center;
-
-    &:first-of-type,
-    &:nth-of-type(2),
-    &:nth-of-type(3),
-    &:last-of-type{
-        right: 0;
-    }
-  }
-
-  .asideDash ul li a{
-    font-size: 1rem;
-    letter-spacing: normal;
-  }
-
-  .btnHomeAccount{
-    position: relative;
-    left: auto; top: auto;
-    transform: none;
-    margin: 15px auto;
-  }
+  .form { --width-of-input: 100%; }
 }
 
 @media (max-width: 1024px) {
@@ -293,79 +238,21 @@ button#changements {
     padding: 25px 25px 100px 25px;
   }
 
-  button#changements {
+  button.changements {
     bottom: 30px;
     right: 30px;
   }
 }
 
 @media (max-width: 900px) {
-  .main_container {
-    flex-direction: column;
-    min-height: auto;
-  }
-  .tabs_nav {
-    width: 100%;
-    min-width: auto;
-    flex-direction: row;
-    overflow-x: auto;
-    padding: 16px;
-    border-right: none;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  }
-  .tabs_nav::before {
-    display: none;
-  }
-  .nav_header {
-    display: none;
-  }
-  .tab_btn {
-    flex-direction: column;
-    min-width: 100px;
-    padding: 12px;
-    text-align: center;
-  }
-  .tab_btn::after {
-    top: auto;
-    bottom: 0;
-    left: 50%;
-    transform: translateX(-50%) scaleX(0);
-    width: 60%;
-    height: 3px;
-    border-radius: 4px 4px 0 0;
-  }
-  .tab_btn.active::after {
-    transform: translateX(-50%) scaleX(1);
-  }
-  .tab_text {
-    text-align: center;
-  }
-  .tab_subtitle,
-  .tab_arrow {
-    display: none;
-  }
-  .tabs_content {
-    padding: 24px;
-  }
-  .tab_panel {
-    position: relative;
-    inset: auto;
-    display: none;
-  }
-  .tab_panel.active {
-    display: block;
-  }
-  .stats_grid {
-    grid-template-columns: 1fr;
-  }
-
-    .toggle_item{
+  .toggle_item{
     display: flex;
     flex-direction: column;
+    align-items: stretch;              /* o d_flexComplet centraliza; aqui o campo ocupa a largura toda */
     gap: 5px;
   }
 
-  button.file{
+  .file{
     width: 100%;
   }
 }
@@ -373,6 +260,8 @@ button#changements {
 @media (max-width: 768px) {
   .container{
     max-height: none;
+    min-height: 0;
+    overflow: visible;                 /* a página inteira rola, sem caixa interna */
   }
 
   .content_card {
@@ -388,6 +277,7 @@ button#changements {
   .toggle_item {
     padding: 14px 16px;
   }
+
   .profile_wp {
     flex-direction: column;
   }
@@ -396,7 +286,7 @@ button#changements {
     width: 100%;
   }
 
-  button#changements {
+  button.changements {
     bottom: 24px;
     right: 24px;
     padding: 0.9em 2em;
@@ -442,12 +332,12 @@ button#changements {
     display: block;
   }
 
-  button.file {
+  .file {
     padding: 0.65rem 1rem;
     font-size: 0.7rem;
   }
 
-  button#changements {
+  button.changements {
     left: 16px;
     right: 16px;
     bottom: 16px;

@@ -101,3 +101,27 @@ export async function getPaintersAll() {
 
   return { data: result.data.getPaintersData, error: null };
 }
+
+export async function getPublicPainters() {
+  const result = await graphqlRequest<GetPaintersDataResult>(
+    `
+      query {
+        getPaintersData(excludeFollowed: false) {
+          id
+          stage_name
+          bio
+          cover_photo
+          artworks
+        }
+      }
+    `,
+    {}
+  );
+
+  if (!result.success) {
+    console.error("Erro ao buscar artistas:", result.error);
+    return { data: [], error: result.error };
+  }
+
+  return { data: result.data.getPaintersData, error: null };
+}

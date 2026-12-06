@@ -1,7 +1,7 @@
 import Script from "next/script";
 import styles from "@/public/css/loading.module.css";
 
-export default function Loading(){
+export default function LoadingPage(){
      return (<>
             <main className={styles.loadingMain}>
                 <div id="wrap" className={styles.wrap}></div>           

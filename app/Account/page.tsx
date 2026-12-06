@@ -1,77 +1,31 @@
-import { Metadata } from "next";
-import { cookies } from "next/headers";
+import type { Metadata } from "next";
 import AccountConfig from "@/components/AccountComponents/AccountConfig";
 import { graphqlRequest } from "../api/graphql/client";
 
 export const metadata: Metadata = {
   title: "Art Vault - Art Gallery | Account Page",
-  description: "You're Welcome!",
+  description: "Your Art Vault account.",
 };
 
-interface GetDataUserResult {
-  getDataUser: {
-    id: string;
-    username: string;
-    biography?: string;
-    profile_photo?: string;
-    complementary_img?: string[];
-  };
-}
-
 export default async function AccountPage() {
-  
-  try {
-    const cookie = await cookies();
-    const idUser = cookie.get("token")?.value;
+  const response = await graphqlRequest<{ getDataUser: { username: string } }>(
+    `query { getDataUser { username } }`,
+    {},
+    { requireAuth: true }
+  );
 
-    if (!idUser) {
-      return (
-        <div className="p-4 text-red-500">
-          <p>Erro: Sessão expirada ou usuário não identificado. Faça login novamente.</p>
-        </div>
-      );
-    }
-  
-      const response = await graphqlRequest<GetDataUserResult>(
-        `
-        query getDataUser{
-          getDataUser {
-            username
-          }
-        }
-        `,
-        {},
-        { requireAuth: true }
-      );
-    
-      if (!response.success) {
-        console.error("Erro ao buscar dados do usuário:", response.error);
-        return null;
-      }
-
-    const userData = response.data?.getDataUser;
-
-    if (!userData) {
-      return (
-        <div className="p-4 text-red-500">
-          <p>Erro: Falha na autenticação dos dados do usuário.</p>
-        </div>
-      );
-    }
-
-    return (
-      <>
-        <AccountConfig user={userData} />
-      </>
+  if (!response.success || !response.data?.getDataUser) {
+    console.error(
+      "Erro ao buscar dados do usuário:",
+      response.success ? "empty response" : response.error
     );
 
-  } catch (error) {
-    console.error("Erro ao autenticar:", error);
-    
     return (
-      <div className="p-4 text-red-500">
-        <p>Desculpe, ocorreu um erro interno na autenticação.</p>
-      </div>
+      <p role="alert" className="p-4 text-red-700">
+        We couldn&apos;t load your account right now. Please refresh the page.
+      </p>
     );
   }
+
+  return <AccountConfig user={response.data.getDataUser} />;
 }

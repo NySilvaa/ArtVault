@@ -20,6 +20,6 @@ export async function checkPasswordResetRateLimit(email: string): Promise<boolea
     return attempts <= MAX_REQUESTS;
   } catch (error) {
     console.error("Erro ao verificar rate limit de reset de senha:", error);
-    return true; // fail-open, mesma filosofia do rate limit de login
+    return true;
   }
 }

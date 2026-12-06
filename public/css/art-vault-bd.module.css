@@ -41,13 +41,14 @@ body{overflow-x: hidden;  cursor: none}
     &:hover{background-color: #e2bf4a;}
 }
 
-.canvasContainer {
+.canvasWp {
     position: fixed;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
     z-index: 1;
+    background: #f7f7f5;
 }
 
 .uiLayer {
@@ -169,6 +170,7 @@ body{overflow-x: hidden;  cursor: none}
     text-transform: uppercase;
     letter-spacing: 2px;
     color: #aaa;
+    z-index: 1;
 }
 
 /***** LETRAS ****/
@@ -252,16 +254,6 @@ section.descText{
     }
 }
 
-/*  SEÇÃO DE BRAND NEWS */
-
-section.brandShowed{
-    img{
-        width: 100%;
-        height: 750px;
-        max-width: 100%;
-    }
-}
-
 /***** SEÇÃO DAS IMAGENS COM SCROLL ********/
 section.scrollImgs{background-color: #212B46;}
 
@@ -269,7 +261,6 @@ section.scrollImgs{background-color: #212B46;}
   display: flex;
   justify-content: center;
   min-height: 100vh;
-  width: 100vw;
 }
 
 .colScroll__box {
@@ -312,7 +303,7 @@ section.scrollImgs{background-color: #212B46;}
 section.singUpPlatforms{
     margin: 90px auto;
 
-    h1{
+    h2{
         font-size: 5rem;
         text-align: center;
         color: #212B46;
@@ -409,18 +400,24 @@ section.singUpPlatforms{
 
 .card_signUp_section:hover {transform: translate(0px, -16px);}
 
-.card_signUp_section:hover .content::before {
-  rotate: -8deg;
-  top: 0;
-  width: 100%;
-  height: 100%;
-}
+.galleryWrapper { height: 100vh; height: 100dvh; } 
 
-.card_signUp_section:hover .content::after {
-  rotate: 8deg;
-  top: 0;
-  width: 100%;
-  height: 100%;
+.colScroll { width: 100%; }
+
+section.brandShowed img { object-fit: cover; } 
+
+.buttonForm_section { width: auto; min-width: 190px; }
+.cardActions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.linkSecondary { color: #212B46; text-decoration: underline; font-size: 0.9rem; }
+
+.disabledStore { cursor: default; opacity: 0.8; }
+
+.contentSection .para { color: #212B46; }
+.mobileAppSection .contentSection .para { color: #fff; }
+.catalogueNumber, .metaLabel, .scrollHint { color: #666; }
+.uiLayer h2, .logo { color: #b38d10; }
+.uiLayer h2{
+  font-size: 3rem;
 }
 
 .buttonForm_section {
@@ -642,17 +639,15 @@ footer.footer_artVault h3{
 
 /***********   MEDIAS QUERIES     **************/
 
-@media (min-width: 768px) {
-  .scroller {
-    font-size: 5rem;
-    line-height: 5rem;
-  }
+@media (hover: hover) and (pointer: fine) {
+  .card_signUp_section:hover .contentSection::before { rotate: -8deg; top: 0; width: 100%; height: 100%; }
+  .card_signUp_section:hover .contentSection::after  { rotate: 8deg;  top: 0; width: 100%; height: 100%; }
 }
 
 @media (max-width: 1400px) {
-  .uiLayer h1{ font-size: 3rem; }
+  .uiLayer h2{ font-size: 3rem; }
 
-  section.singUpPlatforms h1{ font-size: 4rem; }
+  section.singUpPlatforms h2{ font-size: 4rem; }
 }
 
 @media (max-width: 1200px) {
@@ -680,7 +675,7 @@ footer.footer_artVault h3{
 @media (max-width: 1024px) {
   .uiLayer{ top: -20px; }
 
-  .uiLayer h1{ font-size: 2.4rem; }
+  .uiLayer h2{ font-size: 2.4rem; }
 
   .slideContent{
     width: 320px;
@@ -719,7 +714,7 @@ footer.footer_artVault h3{
         position: static;
         display: block;
         margin: 0 auto 20px auto;
-        rotate: 0deg;
+        rotate: 270deg;
     }
 
     p{
@@ -740,7 +735,7 @@ footer.footer_artVault h3{
   section.singUpPlatforms{
     margin: 60px auto;
 
-    h1{ font-size: 2.8rem; }
+    h2{ font-size: 2.8rem; }
   }
 
   .singUpPlatforms_wp{
@@ -760,6 +755,23 @@ footer.footer_artVault h3{
     margin-bottom: 20px;
   }
 
+    .scroller {
+    font-size: 5rem;
+    line-height: 5rem;
+  }
+
+   .slideContent{ transition-duration: 0.4s; }
+
+  .slideContent:global(.active) .description{
+    animation-duration: 0.5s;
+    animation-delay: 0.1s;
+  }
+
+  .slideContent:global(.active) .metaGrid{
+    animation-duration: 0.5s;
+    animation-delay: 0.2s;
+  }
+
   .artBd, .footer_artVault{
     cursor: auto;
   }
@@ -772,7 +784,11 @@ footer.footer_artVault h3{
     top: 0;
   }
 
-  .uiLayer h1{ font-size: 1.9rem; margin: 6px 0; }
+  .uiLayer h2{ 
+    font-size: 1.7rem; margin: 6px 0;
+  
+    br{display: none;}
+  }
 
   .slideContent{
     left: 5%;
@@ -787,7 +803,7 @@ footer.footer_artVault h3{
   }
 
   .description{
-    font-size: 0.85rem;
+    font-size: 0.75rem;
     line-height: 1.6;
     margin-bottom: 1.5rem;
   }
@@ -795,6 +811,7 @@ footer.footer_artVault h3{
   .metaGrid{
     grid-template-columns: 65px 1fr;
     padding-top: 1rem;
+    row-gap: 0.3rem;
   }
 
   .metaValue{ font-size: 0.95rem; }
@@ -833,7 +850,7 @@ footer.footer_artVault h3{
     margin: 0 12px 20px 12px;
   }
 
-  section.singUpPlatforms h1{
+  section.singUpPlatforms h2{
     font-size: 2rem;
   }
 
@@ -873,10 +890,20 @@ footer.footer_artVault h3{
     margin-left: 0;
     text-align: center;
   }
+
+  .canvasContainer{
+    position: relative;
+    top: -100px;
+  }
+
+  .slideContent{
+    top: 320px;
+  }
+
 }
 
 @media (max-width: 480px) {
-  .uiLayer h1{ font-size: 1.5rem; }
+  .uiLayer h2{ font-size: 1.5rem; }
 
   .slideContent{
     top: 16%;
@@ -904,7 +931,7 @@ footer.footer_artVault h3{
     margin: 8px 0 10px;
   }
 
-  section.singUpPlatforms h1{
+  section.singUpPlatforms h2{
     font-size: 1.6rem;
   }
 
@@ -942,16 +969,38 @@ footer.footer_artVault h3{
   footer.footer_artVault h3{
     font-size: 1.1rem;
   }
+
+   .canvasContainer{
+    position: relative;
+    top: -120px;
+  }
+
+  .slideContent{
+    top: 330px;
+  }
 }
 
-@media (max-width: 360px) {
-  .uiLayer h1{ font-size: 1.3rem; }
+@media (max-width: 380px) {
+  .uiLayer h2{ font-size: 1.3rem; }
 
   .colScroll__img{
     width: 70vw;
   }
 
-  section.singUpPlatforms h1{
+  section.singUpPlatforms h2{
     font-size: 1.4rem;
+  }
+
+   .slideContent .description{
+   display: none;
+  }
+
+  .canvasContainer{
+    position: relative;
+    top: -110px;
+  }
+
+  .slideContent{
+    top: 380px;
   }
 }

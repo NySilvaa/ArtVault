@@ -19,7 +19,7 @@ export class Painter {
     cover_photo: string;
 
     @Field(() => Int)
-    artworks: number;
+    artworks: string;
 
     @Field(() => Int)
     followers: number;
@@ -28,25 +28,16 @@ export class Painter {
 @ObjectType()
 export class FollowResult {
     @Field()
-    following: boolean; // true = passou a seguir, false = deixou de seguir
+    following: boolean;
 }
 
 @ObjectType()
 export class Artwork {
-    @Field(() => ID)
-    id: string;
-
-    @Field()
-    title: string;
-
-    @Field()
-    image: string;
-
-    @Field(() => ID)
-    id_artist: string;
-
-    @Field()
-    artist_name: string;
+    @Field(() => ID) id: string;
+    @Field() title: string;
+    @Field({ nullable: true }) image?: string;
+    @Field(() => ID) artist_id: string;
+    @Field() artist_name: string;
 }
 
 @ObjectType()
@@ -70,17 +61,33 @@ export class ArtistWithArtworks {
 const PAINTER_PROJECTION = {
     stage_name: 1,
     bio: 1,
-    cover_photo: 1,
+    cover_photo: {
+        $cond: [
+            { $regexMatch: { input: { $ifNull: ["$cover_photo", ""] }, regex: "^data:" } },
+            "__stored__",
+            { $ifNull: ["$cover_photo", ""] },
+        ],
+    },
     artworks: 1,
     followers: 1,
-} as const;
+};
+
+const coverUrl = (id: string, stored: unknown) =>
+    stored === "__stored__" ? `/api/artists/${id}/cover` : typeof stored === "string" ? stored : "";
+
+
+const DEFAULT_LIMIT = 50;
+const MAX_LIMIT = 100;
+const clampLimit = (n: number) =>
+    Math.min(Math.max(Math.floor(n) || DEFAULT_LIMIT, 1), MAX_LIMIT);
 
 function mapPainter(doc: any): Painter {
+    const id = doc._id.toString();
     return {
-        id: doc._id.toString(),
+        id,
         stage_name: doc.stage_name ?? "",
         bio: doc.bio ?? "",
-        cover_photo: doc.cover_photo ?? "",
+        cover_photo: coverUrl(id, doc.cover_photo),
         artworks: doc.artworks ?? 0,
         followers: doc.followers ?? 0,
     };
@@ -92,6 +99,33 @@ function escapeRegex(value: string): string {
 
 @Resolver()
 export class PaintersResolver {
+    private async attachCounts(db: Db, painters: Painter[]): Promise<Painter[]> {
+    if (painters.length === 0) return painters;
+
+    const objectIds = painters.map((p) => new ObjectId(p.id));
+    const stringIds = painters.map((p) => p.id);
+
+    const [artworkCounts, followerCounts] = await Promise.all([
+        db.collection("artworks").aggregate([
+            { $match: { artist_id: { $in: objectIds } } },
+            { $group: { _id: "$artist_id", total: { $sum: 1 } } },
+        ]).toArray(),
+        db.collection("followed_artists").aggregate([
+            { $match: { artist_id: { $in: stringIds } } },
+            { $group: { _id: "$artist_id", total: { $sum: 1 } } },
+        ]).toArray(),
+    ]);
+
+    const artworksMap = new Map(artworkCounts.map((c) => [String(c._id), c.total as number]));
+    const followersMap = new Map(followerCounts.map((c) => [String(c._id), c.total as number]));
+
+    return painters.map((p) => ({
+        ...p,
+        artworks: artworksMap.get(p.id) ?? 0,
+        followers: followersMap.get(p.id) ?? 0,
+    }));
+}
+
     private async connectDb(): Promise<Db> {
         const client = await getMongoClient();
         return client.db("artVault");
@@ -127,7 +161,7 @@ export class PaintersResolver {
                 .collection("artists")
                 .find({ _id: { $in: artistObjectIds } })
                 .project(PAINTER_PROJECTION)
-                .limit(Math.min(limit, 100))
+                .limit(clampLimit(limit))
                 .toArray();
 
             return paintersData.map(mapPainter);
@@ -175,7 +209,7 @@ export class PaintersResolver {
             });
             return { following: true };
         } catch (error) {
-            if (error instanceof Error && "extensions" in error) throw error; // já é GraphQLError
+           if (error instanceof graphqlError) throw error;
 
             // Índice único (user_id + artist_id) rejeita inserção duplicada em corrida
             if ((error as any)?.code === 11000) {
@@ -189,28 +223,29 @@ export class PaintersResolver {
 
     @Query(() => [Painter])
     async getPaintersData(
-        @Arg("limit", { defaultValue: 50 }) limit: number
+        @Arg("limit", () => Int, { defaultValue: DEFAULT_LIMIT }) limit: number,
+        @Arg("excludeFollowed", { defaultValue: false }) excludeFollowed: boolean
     ): Promise<Painter[]> {
         try {
             const db = await this.connectDb();
-            const userId = await getOptionalUserId();
 
             let filter: Record<string, unknown> = {};
-
-            if (userId) {
-                const followedArtistIds = await this.getFollowedArtistIds(db, userId);
-                if (followedArtistIds.length > 0) {
-                    filter = { _id: { $nin: followedArtistIds } };
+            if (excludeFollowed) {
+                const userId = await getOptionalUserId();
+                if (userId) {
+                    const followedArtistIds = await this.getFollowedArtistIds(db, userId);
+                    if (followedArtistIds.length > 0) filter = { _id: { $nin: followedArtistIds } };
                 }
             }
 
             const paintersData = await db
                 .collection("artists")
                 .find(filter)
-                .limit(Math.min(limit, 100))
+                .project(PAINTER_PROJECTION)
+                .limit(clampLimit(limit))
                 .toArray();
 
-            return paintersData.map(mapPainter);
+            return this.attachCounts(db, paintersData.map(mapPainter));
         } catch (error) {
             console.error("Erro ao buscar todos os artistas:", error);
             throw graphqlError("Erro ao buscar artistas.", "INTERNAL_SERVER_ERROR", 500);
@@ -222,41 +257,36 @@ export class PaintersResolver {
         @Arg("authorSearch", { nullable: true, defaultValue: "" }) authorSearch: string,
         @Arg("artSearch", { nullable: true, defaultValue: "" }) artSearch: string
     ): Promise<Artwork[]> {
+        const title = artSearch?.trim().slice(0, 100);
+        const author = authorSearch?.trim().slice(0, 100);
+        if (!title && !author) return [];
+
         try {
             const db = await this.connectDb();
+            const pipeline: any[] = [];
 
-            const pipeline: any[] = [
-                {
-                    $lookup: {
-                        from: "artists",
-                        localField: "artist_id",
-                        foreignField: "_id",
-                        as: "artist",
-                    },
-                },
-                { $unwind: "$artist" },
-            ];
+            // filtra o título ANTES do $lookup, para não juntar a coleção inteira
+            if (title) pipeline.push({ $match: { title: { $regex: escapeRegex(title), $options: "i" } } });
 
-            const matchConditions: any[] = [];
-            if (artSearch?.trim()) {
-                matchConditions.push({ title: { $regex: escapeRegex(artSearch.trim()), $options: "i" } });
-            }
-            if (authorSearch?.trim()) {
-                matchConditions.push({ "artist.stage_name": { $regex: escapeRegex(authorSearch.trim()), $options: "i" } });
+            pipeline.push(
+                { $lookup: { from: "artists", localField: "artist_id", foreignField: "_id", as: "artist" } },
+                { $unwind: "$artist" }
+            );
+
+            if (author) {
+                pipeline.push({ $match: { "artist.stage_name": { $regex: escapeRegex(author), $options: "i" } } });
             }
 
-            if (matchConditions.length > 0) {
-                pipeline.push({ $match: { $and: matchConditions } });
-            }
-
-            pipeline.push({ $limit: 20 });
+            pipeline.push(
+                { $limit: 20 },
+                { $project: { title: 1, "artist._id": 1, "artist.stage_name": 1 } } // sem o base64
+            );
 
             const results = await db.collection("artworks").aggregate(pipeline).toArray();
 
             return results.map((doc) => ({
                 id: doc._id.toString(),
                 title: doc.title,
-                image: doc.image,
                 artist_id: doc.artist._id.toString(),
                 artist_name: doc.artist.stage_name,
             }));
@@ -274,32 +304,35 @@ export class PaintersResolver {
 
         try {
             const db = await this.connectDb();
-            const artist = await db.collection("artists").findOne({ _id: new ObjectId(artistId) });
+            const artist = await db.collection("artists").findOne({ _id: new ObjectId(artistId) }, { projection: PAINTER_PROJECTION });
 
             if (!artist) {
                 throw graphqlError("Artista não encontrado.", "NOT_FOUND", 404);
             }
 
-            const artworks = await db
-                .collection("artworks")
-                .find({ artist_id: new ObjectId(artistId) })
-                .toArray();
+          const artworks = await db
+            .collection("artworks")
+            .find({ artist_id: new ObjectId(artistId) })
+            .project({ title: 1 })
+            .sort({ createdAt: -1 })
+            .limit(60)
+            .toArray();
 
             return {
                 id: artist._id.toString(),
                 stage_name: artist.stage_name ?? "",
                 bio: artist.bio ?? "",
-                cover_photo: artist.cover_photo ?? "",
+                cover_photo: coverUrl(artistId, artist.cover_photo),
                 artworks: artworks.map((art) => ({
                     id: art._id.toString(),
                     title: art.title,
-                    image: art.image,
+                    image: `/api/artworks/${art._id.toString()}/image`,
                     artist_id: artistId,
                     artist_name: artist.stage_name,
                 })),
             };
         } catch (error) {
-            if (error instanceof GraphQLError) throw error;
+            if (error instanceof graphqlError) throw error;
             console.error("Erro ao buscar artista com obras:", error);
             throw graphqlError("Erro ao buscar dados do artista.", "INTERNAL_SERVER_ERROR", 500);
         }

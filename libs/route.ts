@@ -1,0 +1,16 @@
+export const ROUTES = {
+  login: "/Login",
+  signUp: "/SignUp",
+  forgotPassword: "/ForgotPassword",
+  resetPassword: "/ResetPassword",
+  account: "/Account",
+  landing: "/ArtVault_bd",
+  home: "/",
+  painters: "/Painters",
+  paintings: "/Paintings",
+  aboutUs: "/AboutUs",
+  story: "/Story",
+  userConfiguration: "/Account/UserConfiguration",
+  aboutMe: "/Account/AboutMe",
+  artistFollowed: "/Account/ArtistsFollowed",
+} as const;

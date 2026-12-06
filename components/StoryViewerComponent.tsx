@@ -17,10 +17,9 @@ import {
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 // FONTS E ESTILOS
-import { leotaroFree, satoshiLight } from "@/app/layout";
+import { leotaroFree, satoshiLight } from "@/libs/fonts";
 import styles from "@/public/css/story.module.css";
-
-// ======================= CONFIGURAÇÃO DO STORY =======================
+import { ROUTES } from "@/libs/route";
 
 // Salve a pintura em /public/images/europa.jpg (ou troque o caminho)
 const ARTWORK_SRC = "/images/the_abduction_of_europa_2010.115.1.jpg";
@@ -365,7 +364,7 @@ export default function StoryViewer() {
 
               {index === lastIndex && (
                 <Link
-                  href="/artVault_bd"
+                  href={ROUTES.landing}
                   className={styles.cta}
                   onPointerDown={stopPointer}
                   onPointerUp={stopPointer}

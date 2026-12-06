@@ -1,4 +1,3 @@
-// lib/graphql/auth.ts
 import "server-only";
 import { cookies } from "next/headers";
 import { jwtVerify } from "jose";

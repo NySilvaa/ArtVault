@@ -1,115 +1,99 @@
 .notFound {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
   background-color: #D4D9ED;
   text-align: center;
 }
 
 .cont_principal {
-position: absolute;  
-  width: 100%;
-  height: 100%;
-overflow: hidden;
+  --aura-w: clamp(110px, 22vw, 300px);
+  --aura2-h: clamp(160px, 28vw, 300px);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
 }
+
 .cont_error {
-position: absolute;
-  width: 100%;
-  height: 300px;
+  position: absolute;
+  inset-inline: 0;
   top: 50%;
-  margin-top:-150px;
+  transform: translateY(-50%);
+  padding: 0 5%;
+  z-index: 6; /* acima das auras (z-index 5): o botão nunca fica coberto */
 }
 
-.cont_error > h1.titleNotFound  {
-font-weight: 400;
-  font-size:150px;
-color:#212b46;
-position: relative;
-left:-100%;
-transition: all 0.5s;
+.titleNotFound {
+  font-weight: 400;
+  font-size: clamp(2.25rem, 0.5rem + 9vw, 9.375rem);
+  line-height: 1.1;
+  color: #212b46;
+  animation: slideFromLeft 0.5s ease both;
 }
 
-.cont_error > p.descNotFound  {
-font-weight: 300;
-  font-size:24px;
-  letter-spacing: 5px;
-color:#9294AE;
-position: relative;
-left:100%;
-transition: all 0.5s;
-    transition-delay: 0.5s;
--webkit-transition: all 0.5s;
- -webkit-transition-delay: 0.5s;
+.descNotFound {
+  font-weight: 300;
+  font-size: clamp(0.75rem, 0.5rem + 1.1vw, 1.5rem);
+  letter-spacing: clamp(0.5px, 0.3vw, 5px);
+  color: #4a4d6a;
+  animation: slideFromRight 0.5s ease 0.5s both;
 }
 
 .cont_aura_1 {
-  position:absolute;
-  width:300px;
+  position: absolute;
+  top: 25px;
+  right: calc(var(--aura-w) * -0.6);
+  width: var(--aura-w);
   height: 120%;
-top:25px;
-right: -340px;
   background-color: #d4af37;
-box-shadow: 0px 0px  60px  20px  #d4af3765;
--webkit-transition: all 0.5s;
-  transition: all 0.5s;
+  box-shadow: 0 0 60px 20px #d4af3765;
+  transform: rotate(20deg);
+  animation: auraIn 0.5s ease, auraOne 4s linear infinite alternate;
+  pointer-events: none;
 }
 
 .cont_aura_2 {
-  position:absolute;
-  width:100%;
-  height: 300px;
-right:-10%;
-bottom:-301px;
- background-color: #d4af37;
-box-shadow: 0px 0px 60px 10px #d4af3765,0px 0px  20px  0px  rgba(0,0,0,0.1);
-  z-index:5;
-transition: all 0.5s;
--webkit-transition: all 0.5s;
-}
-
-.cont_error_active > .cont_error > h1 {
-  left:0%;
-}
-.cont_error_active > .cont_error > p {
-  left:0%;
-}
-
-.cont_error_active > .cont_aura_2 {
-    animation-name: animation_error_2;
-    animation-duration: 4s;
-  animation-timing-function: linear;
-    animation-iteration-count: infinite;
-    animation-direction: alternate;
-transform: rotate(-20deg);    
-}
-
-.cont_error_active > .cont_aura_1 {
- transform: rotate(20deg);
-  right:-170px;
-    animation-name: animation_error_1;
-    animation-duration: 4s;
-  animation-timing-function: linear;
-    animation-iteration-count: infinite;
-    animation-direction: alternate;
+  position: absolute;
+  right: -10%;
+  bottom: calc(var(--aura2-h) * -1 - 1px);
+  width: 100%;
+  height: var(--aura2-h);
+  background-color: #d4af37;
+  box-shadow: 0 0 60px 10px #d4af3765, 0 0 20px 0 rgba(0, 0, 0, 0.1);
+  transform: rotate(-20deg);
+  z-index: 5;
+  animation: auraTwo 4s linear infinite alternate;
+  pointer-events: none;
 }
 
 .linkBack {
   display: inline-block;
   margin-top: 30px;
-  transition: all 0.2s ease-in;
   position: relative;
   overflow: hidden;
   z-index: 1;
-  color: #212b46;
   padding: 0.7em 1.7em;
+  font: inherit;
+  font-size: clamp(0.8125rem, 0.7rem + 0.5vw, 1.125rem);
+  line-height: 1.2;
+  color: #212b46;
   cursor: pointer;
-  font-size: 18px;
   border-radius: 0.5em;
   background: #e8e8e8;
   border: 1px solid #e8e8e8;
   box-shadow: 6px 6px 12px #c5c5c5, -6px -6px 12px #ffffff;
+  transition: all 0.2s ease-in;
 }
 
 .linkBack:active {
   color: #666;
   box-shadow: inset 4px 4px 12px #c5c5c5, inset -4px -4px 12px #ffffff;
+}
+
+.linkBack:focus-visible {
+  outline: 3px solid #212b46;
+  outline-offset: 3px;
 }
 
 .linkBack:before {
@@ -142,197 +126,37 @@ transform: rotate(-20deg);
   z-index: -1;
 }
 
-.linkBack:hover {
-  color: #ffffff;
-  border: 1px solid #846502;
-}
-
-.linkBack:hover:before {
-  top: -35%;
-  background-color: #866701;
-  transform: translateX(-50%) scaleY(1.3) scaleX(0.8);
-}
-
-.linkBack:hover:after {
-  top: -45%;
-  background-color: #d4af37;
-  transform: translateX(-50%) scaleY(1.3) scaleX(0.8);
-}
-
-
-@-webkit-keyframes animation_error_1 {
-  from {
-    -webkit-transform: rotate(20deg);
-  transform: rotate(20deg);
-  }
-  to {  -webkit-transform: rotate(25deg);
-  transform: rotate(25deg);
-  }
-}
-@-o-keyframes animation_error_1 {
-  from {
-    -webkit-transform: rotate(20deg);
-  transform: rotate(20deg);
-  }
-  to {  -webkit-transform: rotate(25deg);
-  transform: rotate(25deg);
+@media (hover: hover) and (pointer: fine) {
+  .linkBack:hover {
+    color: #212b46; /* era #fff: branco sobre o dourado dava cerca de 2:1 */
+    border: 1px solid #846502;
   }
 
-}
-@-moz-keyframes animation_error_1 {
-  from {
-    -webkit-transform: rotate(20deg);
-  transform: rotate(20deg);
-  }
-  to {  -webkit-transform: rotate(25deg);
-  transform: rotate(25deg);
+  .linkBack:hover:before {
+    top: -35%;
+    background-color: #866701;
+    transform: translateX(-50%) scaleY(1.3) scaleX(0.8);
   }
 
-}
-@keyframes animation_error_1 {
-  from {
-    -webkit-transform: rotate(20deg);
-  transform: rotate(20deg);
-  }
-  to {  -webkit-transform: rotate(25deg);
-  transform: rotate(25deg);
+  .linkBack:hover:after {
+    top: -45%;
+    background-color: #d4af37;
+    transform: translateX(-50%) scaleY(1.3) scaleX(0.8);
   }
 }
 
+/* Só o estado inicial: o final é o próprio estilo do elemento */
+@keyframes slideFromLeft  { from { opacity: 0; transform: translateX(-100%); } }
+@keyframes slideFromRight { from { opacity: 0; transform: translateX(100%); } }
+@keyframes auraIn         { from { right: calc(var(--aura-w) * -1.2); } }
+@keyframes auraOne        { from { transform: rotate(20deg); }  to { transform: rotate(25deg); } }
+@keyframes auraTwo        { from { transform: rotate(-15deg); } to { transform: rotate(-20deg); } }
 
-
-
-@-webkit-keyframes animation_error_2 {
-  from { -webkit-transform: rotate(-15deg); 
-  transform: rotate(-15deg);
-  }
-  to { -webkit-transform: rotate(-20deg);
-  transform: rotate(-20deg);
-  }
-}
-@-o-keyframes animation_error_2 {
-  from { -webkit-transform: rotate(-15deg); 
-  transform: rotate(-15deg);
-  }
-  to { -webkit-transform: rotate(-20deg);
-  transform: rotate(-20deg);
-  }
-}
-@-moz-keyframes animation_error_2 {
-  from { -webkit-transform: rotate(-15deg); 
-  transform: rotate(-15deg);
-  }
-  to { -webkit-transform: rotate(-20deg);
-  transform: rotate(-20deg);
-  }
-}
-@keyframes animation_error_2 {
-  from { -webkit-transform: rotate(-15deg); 
-  transform: rotate(-15deg);
-  }
-  to { -webkit-transform: rotate(-20deg);
-  transform: rotate(-20deg);
-  }
-}
-
-@media (max-width: 1200px) {
-  .cont_error > h1.titleNotFound{
-    font-size: 110px;
-  }
-}
-
-@media (max-width: 1024px) {
-  .cont_error > h1.titleNotFound{
-    font-size: 90px;
-  }
-
-  .cont_error > p.descNotFound{
-    font-size: 20px;
-    letter-spacing: 3px;
-  }
-
-  .cont_aura_1{
-    width: 220px;
-  }
-}
-
-@media (max-width: 768px) {
-  .cont_error{
-    height: 260px;
-    margin-top: -130px;
-    padding: 0 5%;
-  }
-
-  .cont_error > h1.titleNotFound{
-    font-size: 64px;
-  }
-
-  .cont_error > p.descNotFound{
-    font-size: 16px;
-    letter-spacing: 2px;
-  }
-
-  .cont_aura_1{
-    width: 160px;
-  }
-
-  .cont_error_active > .cont_aura_1{
-    right: -120px;
-  }
-
-  .cont_aura_2{
-    height: 220px;
-    bottom: -221px;
-  }
-
-  .linkBack{
-    font-size: 15px;
-    padding: 0.6em 1.4em;
-    margin-top: 20px;
-  }
-}
-
-@media (max-width: 480px) {
-  .cont_error{
-    height: 220px;
-    margin-top: -110px;
-  }
-
-  .cont_error > h1.titleNotFound{
-    font-size: 44px;
-  }
-
-  .cont_error > p.descNotFound{
-    font-size: 14px;
-    letter-spacing: 1px;
-  }
-
-  .cont_aura_1{
-    width: 110px;
-  }
-
-  .cont_error_active > .cont_aura_1{
-    right: -85px;
-  }
-
-  .cont_aura_2{
-    height: 160px;
-    bottom: -161px;
-  }
-
-  .linkBack{
-    font-size: 13px;
-    padding: 0.55em 1.2em;
-  }
-}
-
-@media (max-width: 360px) {
-  .cont_error > h1.titleNotFound{
-    font-size: 36px;
-  }
-
-  .cont_error > p.descNotFound{
-    font-size: 12px;
-    letter-spacing: 0.5px;
+@media (prefers-reduced-motion: reduce) {
+  .titleNotFound,
+  .descNotFound,
+  .cont_aura_1,
+  .cont_aura_2 {
+    animation: none;
   }
 }

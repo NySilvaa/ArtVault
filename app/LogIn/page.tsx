@@ -1,9 +1,8 @@
 // IMPORTAÇÕES DO NEXT JS
 import { Metadata } from 'next';
-import Script from 'next/script';
 
 // COMPONENTES
-import LogInConfig from '@/components/LoginComponent';
+import LoginConfigComponent from '@/components/LoginComponent';
 import { cookies } from 'next/headers';
 
 export const metadata: Metadata = {
@@ -14,10 +13,8 @@ export const metadata: Metadata = {
 export default async function LoginPage(){
   const cookie = await cookies();
   const emailUser = cookie.get("emailSignUp")?.value || "";
-  console.log(emailUser)
 
   return (<>
-    <LogInConfig email={emailUser}/>
-      <Script src='/js/login.interactions.js'></Script>
+    <LoginConfigComponent email={emailUser} />
   </>);
 }

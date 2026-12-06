@@ -1,13 +1,23 @@
 import { MongoClient } from "mongodb";
 
-const uri = process.env.MONGODB_URI!;
-let clientConnect: MongoClient | null = null;
+const globalForMongo = globalThis as unknown as { _mongoClientPromise?: Promise<MongoClient> };
 
-export async function getMongoClient() {
-  if (!clientConnect) {
-    clientConnect = new MongoClient(uri);
-    await clientConnect.connect();
-  }
+async function connect(): Promise<MongoClient> {
+  const uri = process.env.MONGODB_URI;
+  if (!uri) throw new Error("MONGODB_URI não está configurada no ambiente.");
 
-  return clientConnect;
+  const client = new MongoClient(uri, {
+    maxPoolSize: 10,
+    serverSelectionTimeoutMS: 5_000,
+  });
+
+  return client.connect().catch((error) => {
+    globalForMongo._mongoClientPromise = undefined;
+    throw error;
+  });
+}
+
+export async function getMongoClient(): Promise<MongoClient> {
+  globalForMongo._mongoClientPromise ??= connect();
+  return globalForMongo._mongoClientPromise;
 }

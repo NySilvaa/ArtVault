@@ -7,15 +7,30 @@ interface UpdateUserResult {
   updateUser: { id: string; username: string };
 }
 
+interface UpdateUserPhotosResult {
+  updateUserPhotos: { id: string };
+}
+
+interface GetDataUserResult {
+  getDataUser: {
+    id: string;
+    username: string;
+    biography?: string;
+    profile_photo?: string;
+    complementary_img?: string[];
+  };
+}
+
 export async function updateAccountConfig(data: {
   username?: string;
   email?: string;
   biography?: string;
+  currentPassword?: string;
 }) {
   const result = await graphqlRequest<UpdateUserResult>(
     `
-      mutation UpdateUser($username: String, $email: String, $biography: String) {
-        updateUser(username: $username, email: $email, biography: $biography) {
+      mutation UpdateUser($username: String, $email: String, $biography: String, $currentPassword: String) {
+        updateUser(username: $username, email: $email, biography: $biography, currentPassword: $currentPassword) {
           id
           username
         }
@@ -29,49 +44,33 @@ export async function updateAccountConfig(data: {
     return { success: false, error: result.error };
   }
 
-  revalidatePath("/Account");
+  revalidatePath("/Account", "layout");
   return { success: true, data: result.data.updateUser };
 }
 
-interface UpdateUserPhotosResult {
-  updateUserPhotos: {
-    id: string;
-    profile_photo: string;
-    complementary_img: string[];
-  };
-}
-
-export async function updateUserPhotosAction(photos: string[]) {
+export async function updateUserPhotosAction(input: {
+  profilePhoto?: string;
+  secondPhoto?: string;
+  thirdPhoto?: string;
+}) {
   const result = await graphqlRequest<UpdateUserPhotosResult>(
     `
-      mutation UpdateUserPhotos($photos: [String!]!) {
-        updateUserPhotos(photos: $photos) {
+      mutation UpdateUserPhotos($profilePhoto: String, $secondPhoto: String, $thirdPhoto: String) {
+        updateUserPhotos(profilePhoto: $profilePhoto, secondPhoto: $secondPhoto, thirdPhoto: $thirdPhoto) {
           id
-          profile_photo
-          complementary_img
         }
       }
     `,
-    { photos },
+    input,
     { requireAuth: true }
   );
 
   if (!result.success) {
-    return { success: false, error: result.error };
+    return { success: false as const, error: result.error };
   }
 
-  revalidatePath("/Account");
-  return { success: true, data: result.data.updateUserPhotos };
-}
-
-interface GetDataUserResult {
-  getDataUser: {
-    id: string;
-    username: string;
-    biography?: string;
-    profile_photo?: string;
-    complementary_img?: string[];
-  };
+  revalidatePath("/Account", "layout");
+  return { success: true as const };
 }
 
 export async function getDataUser() {

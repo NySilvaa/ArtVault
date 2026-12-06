@@ -1,16 +1,12 @@
-// COMPONENT
 import ConfigurationForm from "@/components/ConfigurationComponent";
-
-// METADATA
-import { Metadata } from "next";
+import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Art Vault - Art Gallery | Configuration",
   description: "Config Your Account Now",
+  robots: { index: false, follow: false },
 };
 
-export default function UserConfigurationPage(){
-    return (<>
-        <ConfigurationForm />
-    </>)
+export default function UserConfigurationPage() {
+  return <ConfigurationForm />;
 }

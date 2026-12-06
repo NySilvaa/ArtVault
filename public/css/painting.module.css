@@ -1,6 +1,6 @@
 nav.navigation{
   width: 100%;
-  padding: 20px 0;
+  padding: 20px clamp(16px, 4vw, 50px); 
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -22,7 +22,7 @@ nav.navigation{
     display: inline-block;
     margin: 0 20px;
     font-size: 0.9rem;
-    color: #c8c8c9d8;
+     color: #e5e7eb;
     position: relative;
 
     &::before{
@@ -155,7 +155,7 @@ h1.tittleTopMain{
 .img2{left: 90px; bottom: 100px;}
 
 .img3{
-    left: 50%; bottom: 90px;
+    left: 50%; bottom: 20px;
     transform: translateX(-50%);
     object-fit: cover;
 }
@@ -189,12 +189,6 @@ h1.tittleTopMain{
     max-width: 400px;
 }
 
-h1.textReveal{
-    font-size: 5rem;
-    color: #0a142e;
-    text-transform: uppercase; 
-}
-
 .scrollTextSection{
     margin-top: 80px;
 
@@ -224,6 +218,12 @@ h1.textReveal{
 
 .slideBox{
     margin-top: 50px;
+    height: calc(min(350px, 78vw) * 9 / 7); 
+}
+
+.slideCard{
+    width: min(350px, 78vw);
+    aspect-ratio: 7 / 9;
 }
 
 .slideComponent{
@@ -260,7 +260,7 @@ h1.textReveal{
     .titleArtWork{
         max-width: 500px;
         font-size: 9rem;
-        word-break: break-all;
+        overflow-wrap: break-word;
         line-height: 120px;
     }
 }
@@ -272,7 +272,7 @@ h1.textReveal{
     .titleArtWork{
         max-width: 520px;
         font-size: 7rem;
-        word-break: break-all;
+        overflow-wrap: break-word;
         line-height: 120px;
     }
 }
@@ -284,7 +284,7 @@ h1.textReveal{
     .titleArtWork{
         max-width: 520px;
         font-size: 9rem;
-        word-break: break-all;
+        overflow-wrap: break-word;
         line-height: 120px;
     }
 }
@@ -299,7 +299,9 @@ h1.textReveal{
 }
 
 .modalBoxPainting{
-    min-height: 500px;
+    min-height: min(500px, calc(100dvh - 2rem));
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
     min-width: 700px;
     padding: 3rem;
 }
@@ -318,10 +320,9 @@ h1.textReveal{
     margin-bottom: 30px;
 
     input[type=text]{
-        margin-top: 4px;
-        height: 44px;
-        padding-left: 8px;
-    }
+    margin-top: 4px;
+    height: 44px;
+}
 }
 
 .tittleResultsPaintings{
@@ -336,6 +337,12 @@ h1.textReveal{
 .initialsPainting{
     margin-right: 10px;
 }
+
+.autorName,
+p.creatorName{ color: #595959; }
+
+.descriptionArt .artworkName,
+.slideComponent .titleArtWork{ color: #8a6d0a; }
 
 @media (max-width: 1400px) {
   h1.tittleTopMain{
@@ -414,7 +421,7 @@ h1.textReveal{
     max-width: 100%;
   }
 
-  h1.textReveal{ font-size: 3.2rem; }
+  .textReveal{ font-size: 3.2rem; }
 
   .nameTittle1, .nameTittle2, .nameTittle3{
     position: static;
@@ -441,10 +448,10 @@ h1.textReveal{
     position: static;
   }
 
-  .slideBox{
+ .slideBox{
     max-width: 100%;
-    overflow: hidden;
-  }
+    overflow-x: clip;
+}
 }
 
 @media (max-width: 768px) {
@@ -497,7 +504,11 @@ h1.textReveal{
 
   p.creatorName{ font-size: 0.85rem; }
 
-  h1.textReveal{ font-size: 2.2rem; }
+.textReveal{
+    font-size: clamp(1.6rem, 0.5rem + 5vw, 5rem);
+    color: #0a142e;
+    text-transform: uppercase;
+}
 
   .titleArtWork{
     font-size: 2rem;
@@ -523,9 +534,7 @@ h1.textReveal{
     min-height: 0;
   }
 
-  .paintingBox input[type=text]{
-    height: 40px;
-  }
+  .paintingBox input[type=text]{ height: 40px; }
 }
 
 @media (max-width: 480px) {
@@ -548,7 +557,7 @@ h1.textReveal{
 
   .descArt1 .artworkName{ font-size: 1.5rem; }
 
-  h1.textReveal{ font-size: 1.6rem; }
+  .textReveal{ font-size: 1.6rem; }
 
   .titleArtWork{
     font-size: 1.6rem;

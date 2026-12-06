@@ -5,7 +5,7 @@ import Verticalnav from "@/components/AccountComponents/VerticalNav"
 import LettersInitial from "@/components/AccountComponents/LettersInitial";
 
 // FONTS E ESTILOS
-import { leotaroFree } from "../layout";
+import { leotaroFree } from "@/libs/fonts";
 import styles from "@/public/css/account.module.css";
 
 // NEXT.JS E REACT

@@ -17,16 +17,17 @@ const LOGIN_MUTATION = `
 
 export async function checkUser(prevState: unknown, formData: FormData) {
     const email = formData.get("user") as string;
+    const fail = (error: string) => ({ error, email });
     const password = formData.get("password") as string;
 
     if (!email || !password) {
-        return { error: "Por favor, preencha todos os campos." };
+        return fail( "Por favor, preencha todos os campos." );
     }
 
     const endpoint = process.env.GRAPHQL_ENDPOINT;
     if (!endpoint) {
         console.error("GRAPHQL_ENDPOINT não configurada!");
-        return { error: "Erro de configuração no servidor." };
+        return fail("Erro de configuração no servidor." );
     }
 
     const controller = new AbortController();

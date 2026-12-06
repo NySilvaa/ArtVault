@@ -45,27 +45,30 @@ p.paintersDescriptionTittle{
 
 .paintersSection{margin-top: 70px;}
 
+.paintersNav .container{justify-content: space-between;}   /* era nav.paintersNav .container */
+
 .painters_wp{
-    flex-wrap: wrap;
-    justify-content: space-around;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
     gap: 30px;
     margin-bottom: var(--pixel50);
+    list-style: none;
 }
 
-.painters_box{
-    width: 25%;
-    margin-bottom: 20px;
-    
-    figure{
-        margin-bottom: 10px;
-
-        img{
-            object-fit: cover; 
-            border-radius: 10px; 
-            height: 340px;
-        }
-    }
+.painters_box{ margin-bottom: 0; }
+.painters_box figure{ margin-bottom: 10px; }
+.painters_box figure img,
+.noPhoto{
+    width: 100%;
+    height: auto;
+    aspect-ratio: 320 / 340;
+    object-fit: cover;
+    border-radius: 10px;
 }
+.noPhoto{ background: #2c3c69; }
+
+/* espaço para o footer fixo não cobrir o último cartão */
+.paintersSection{ margin-top: 70px; padding-bottom: 2em; }
 
 h3.paintersName a{
     font-size: 1.5rem;

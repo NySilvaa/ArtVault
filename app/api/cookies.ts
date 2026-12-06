@@ -9,5 +9,4 @@ export async function GenerateCookies(cookie: string){
         httpOnly: true,
         secure: true
     });
-
 }
