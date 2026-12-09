@@ -5,7 +5,7 @@ import { Metadata } from "next";
 import styles from "@/public/css/painters.module.css";
 import { leotaroFree, satoshiLight } from "@/libs/fonts";
 import Footer from "@/components/ArtBdComponents/Footer";
-import { getPublicPainters } from "@/app/actions/followingArtist";
+import { getPublicPainters, getArtworksAll } from "@/app/actions/followingArtist";
 
 export const metadata: Metadata = {
   title: "Art Vault - Art Gallery | Painters",
@@ -15,7 +15,9 @@ export const metadata: Metadata = {
 export default async function PaintersPage() {
   const { data: painters, error } = await getPublicPainters();
 
-  console.log(painters)
+  const { data } = await getArtworksAll();
+
+  console.log(data)
 
   return (
     <section className={styles.pageWp} data-cursor="on-dark">
@@ -47,7 +49,7 @@ export default async function PaintersPage() {
               <ul className={`${styles.painters_wp} w100`}>
                 {painters.map((painter: { id: string; stage_name: string; cover_photo: string; artworks: number }) => (
                   <li key={painter.id} className={styles.painters_box}>
-                    {/* <figure>
+                    <figure>
                       {painter.cover_photo ? (
                         <Image
                           src={painter.cover_photo}
@@ -60,7 +62,7 @@ export default async function PaintersPage() {
                       ) : (
                         <div className={styles.noPhoto} role="img" aria-label={painter.stage_name} />
                       )}
-                    </figure> */}
+                    </figure>
 
                     <h3 className={`${styles.paintersName} ${leotaroFree.className}`}>
                       <Link href={`/painters/${painter.id}`} className="txtGold">
@@ -69,7 +71,7 @@ export default async function PaintersPage() {
                     </h3>
 
                     <span className={`${styles.paintersDescription} ${satoshiLight.className} txtWhiteSecondary`}>
-                      Painted over {painter.artworks} {painter.artworks === 1 ? "artwork" : "artworks"}
+                      Painted {painter.artworks} {painter.artworks === 1 ? "artwork" : "artworks"}
                     </span>
                   </li>
                 ))}

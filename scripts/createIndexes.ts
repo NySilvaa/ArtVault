@@ -27,7 +27,8 @@ async function main() {
       ["users", { email: 1 }, { unique: true }],
       ["followed_artists", { user_id: 1, artist_id: 1 }, { unique: true }],
       ["followed_artists", { artist_id: 1 }, {}],
-      ["artworks", { artist_id: 1, createdAt: -1 }, {}],
+      ["artworks", { artist_id: 1, createdAt: -1, _id: -1 }, {}],
+      ["artworks", { createdAt: -1, _id: -1 }, {}],
       ["feedback", { user_id: 1, createdAt: -1 }, {}],
     ];
 

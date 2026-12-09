@@ -8,7 +8,7 @@ export interface ArtworkResult {
 export interface ArtistArtwork {
   id: string;
   title: string;
-  image: string; // URL da rota /api/artworks/[id]/image
+  image: string;
 }
 
 export interface ArtistWithArtworks {

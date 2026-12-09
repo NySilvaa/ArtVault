@@ -18,7 +18,7 @@ export class Painter {
     @Field()
     cover_photo: string;
 
-    @Field(() => Int)
+    @Field()
     artworks: string;
 
     @Field(() => Int)
@@ -88,8 +88,8 @@ function mapPainter(doc: any): Painter {
         stage_name: doc.stage_name ?? "",
         bio: doc.bio ?? "",
         cover_photo: coverUrl(id, doc.cover_photo),
-        artworks: doc.artworks ?? 0,
-        followers: doc.followers ?? 0,
+        artworks: doc.artworks || 0,
+        followers: Number(doc.followers) || 0,
     };
 }
 
@@ -99,32 +99,21 @@ function escapeRegex(value: string): string {
 
 @Resolver()
 export class PaintersResolver {
-    private async attachCounts(db: Db, painters: Painter[]): Promise<Painter[]> {
+   private async attachCounts(db: Db, painters: Painter[]): Promise<Painter[]> {
     if (painters.length === 0) return painters;
 
-    const objectIds = painters.map((p) => new ObjectId(p.id));
-    const stringIds = painters.map((p) => p.id);
+    const followerCounts = await db.collection("followed_artists").aggregate([
+        { $match: { artist_id: { $in: painters.map((p) => p.id) } } },
+        { $group: { _id: "$artist_id", total: { $sum: 1 } } },
+    ]).toArray();
 
-    const [artworkCounts, followerCounts] = await Promise.all([
-        db.collection("artworks").aggregate([
-            { $match: { artist_id: { $in: objectIds } } },
-            { $group: { _id: "$artist_id", total: { $sum: 1 } } },
-        ]).toArray(),
-        db.collection("followed_artists").aggregate([
-            { $match: { artist_id: { $in: stringIds } } },
-            { $group: { _id: "$artist_id", total: { $sum: 1 } } },
-        ]).toArray(),
-    ]);
-
-    const artworksMap = new Map(artworkCounts.map((c) => [String(c._id), c.total as number]));
     const followersMap = new Map(followerCounts.map((c) => [String(c._id), c.total as number]));
 
     return painters.map((p) => ({
         ...p,
-        artworks: artworksMap.get(p.id) ?? 0,
-        followers: followersMap.get(p.id) ?? 0,
-    }));
-}
+        followers: Number(p.followers || 0) + (followersMap.get(p.id) ?? 0),
+    }))
+    }
 
     private async connectDb(): Promise<Db> {
         const client = await getMongoClient();
@@ -180,38 +169,60 @@ export class PaintersResolver {
         }
 
         const db = await this.connectDb();
+        const artistObjectId = new ObjectId(idArtist);
 
         try {
-            // Garante que o artista existe antes de permitir seguir
-            const artistExists = await db
-                .collection("artists")
-                .findOne({ _id: new ObjectId(idArtist) }, { projection: { _id: 1 } });
+            const artistsCollection = db.collection("artists");
+            const artistExists = await artistsCollection.findOne(
+                { _id: artistObjectId },
+                { projection: { _id: 1 } }
+            );
 
             if (!artistExists) {
                 throw graphqlError("Artista não encontrado.", "NOT_FOUND", 404);
             }
 
-            const collection = db.collection("followed_artists");
-            const existingFollow = await collection.findOne({
+            const followCollection = db.collection("followed_artists");
+            const existingFollow = await followCollection.findOne({
                 user_id: userId,
                 artist_id: idArtist,
             });
 
             if (existingFollow) {
-                await collection.deleteOne({ _id: existingFollow._id });
+                await followCollection.deleteOne({ _id: existingFollow._id });
+
+                // Decrementa sem deixar ficar negativo caso algum documento antigo esteja zerado
+                await artistsCollection.updateOne(
+                    { _id: artistObjectId },
+                    [
+                        {
+                            $set: {
+                                followers: {
+                                    $max: [0, { $subtract: [{ $ifNull: ["$followers", 0] }, 1] }],
+                                },
+                            },
+                        },
+                    ]
+                );
+
                 return { following: false };
             }
 
-            await collection.insertOne({
+            await followCollection.insertOne({
                 user_id: userId,
                 artist_id: idArtist,
                 savedAt: new Date(),
             });
+
+            await artistsCollection.updateOne(
+                { _id: artistObjectId },
+                { $inc: { followers: 1 } }
+            );
+
             return { following: true };
         } catch (error) {
-           if (error instanceof graphqlError) throw error;
+            if (error instanceof graphqlError) throw error;
 
-            // Índice único (user_id + artist_id) rejeita inserção duplicada em corrida
             if ((error as any)?.code === 11000) {
                 throw graphqlError("Ação já processada, tente novamente.", "CONFLICT", 409);
             }
@@ -245,10 +256,37 @@ export class PaintersResolver {
                 .limit(clampLimit(limit))
                 .toArray();
 
-            return this.attachCounts(db, paintersData.map(mapPainter));
+            return paintersData.map(mapPainter);
         } catch (error) {
             console.error("Erro ao buscar todos os artistas:", error);
             throw graphqlError("Erro ao buscar artistas.", "INTERNAL_SERVER_ERROR", 500);
+        }
+    }
+
+    @Query(() => String, { nullable: true })
+    async getArtistNameById(@Arg("artistId") artistId: string): Promise<string | null> {
+        if (!ObjectId.isValid(artistId)) {
+            throw graphqlError("ID de artista inválido.", "BAD_USER_INPUT", 400);
+        }
+
+        try {
+            const db = await this.connectDb();
+            const artist = await db
+                .collection("artists")
+                .findOne(
+                    { _id: new ObjectId(artistId) },
+                    { projection: { stage_name: 1 } }
+                );
+
+            if (!artist) {
+                throw graphqlError("Artista não encontrado.", "NOT_FOUND", 404);
+            }
+
+            return artist.stage_name ?? null;
+        } catch (error) {
+            if (error instanceof graphqlError) throw error;
+            console.error(`Erro ao buscar nome do artista [ID: ${artistId}]:`, error);
+            throw graphqlError("Erro ao buscar nome do artista.", "INTERNAL_SERVER_ERROR", 500);
         }
     }
 
@@ -265,7 +303,6 @@ export class PaintersResolver {
             const db = await this.connectDb();
             const pipeline: any[] = [];
 
-            // filtra o título ANTES do $lookup, para não juntar a coleção inteira
             if (title) pipeline.push({ $match: { title: { $regex: escapeRegex(title), $options: "i" } } });
 
             pipeline.push(

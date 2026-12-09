@@ -7,9 +7,10 @@ async function connect(): Promise<MongoClient> {
   if (!uri) throw new Error("MONGODB_URI não está configurada no ambiente.");
 
   const client = new MongoClient(uri, {
-    maxPoolSize: 10,
-    serverSelectionTimeoutMS: 5_000,
-  });
+  maxPoolSize: 10,
+  serverSelectionTimeoutMS: 15_000,
+  connectTimeoutMS: 15_000,
+});
 
   return client.connect().catch((error) => {
     globalForMongo._mongoClientPromise = undefined;

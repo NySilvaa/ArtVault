@@ -69,5 +69,5 @@ export async function resetPasswordAction(prevState: unknown, formData: FormData
     return { error: response.error };
   }
 
-  redirect("/LogIn");
+  redirect("/Login");
 }

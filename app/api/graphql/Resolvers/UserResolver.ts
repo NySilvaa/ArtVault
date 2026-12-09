@@ -4,9 +4,10 @@ import { ObjectId } from "mongodb";
 import bcrypt from "bcryptjs";
 import { getMongoClient } from "@/libs/Database";
 import { checkLoginRateLimit, clearLoginRateLimit, recordFailedLogin } from "../../rateLimitingLogin";
-import { getRequiredUserId } from "../auth";
+import { getRequiredUserId } from "../auth"; 
 import { graphqlError } from "../errors";
 import { createHash } from "crypto";
+import { refundLoginAttempt } from "../../rateLimitingLogin";
 
 @ObjectType()
 export class User {
@@ -54,57 +55,54 @@ function isValidBase64Image(value: string): boolean {
     return (base64Data.length * 3) / 4 <= MAX_BASE64_SIZE_BYTES;
 }
 
-// Hash descartável, calculado uma vez: serve para gastar o mesmo tempo
-// quando o e-mail não existe (evita descobrir contas pelo tempo de resposta)
 let dummyHash: string | undefined;
 const getDummyHash = async () => (dummyHash ??= await bcrypt.hash("not-a-real-password", 10));
 
 @Resolver()
 export class UserResolver {
-    // (a mutation createUser foi removida: o cadastro usa a Server Action)
 
     @Mutation(() => User)
-    async checkUserLogin(
-        @Arg("email") email: string,
-        @Arg("password") password: string
-    ): Promise<User> {
-        const remaining = await checkLoginRateLimit(email);
+async checkUserLogin(
+    @Arg("email") email: string,
+    @Arg("password") password: string
+): Promise<User> {
+    const remaining = await checkLoginRateLimit(email);
 
-        try {
-            const client = await getMongoClient();
-            const db = client.db("artVault");
-            const user = await db.collection("users").findOne({ email: email.trim().toLowerCase() });
+    try {
+        const client = await getMongoClient();
+        const db = client.db("artVault");
+        const user = await db.collection("users").findOne({ email: email.trim().toLowerCase() });
 
-            const invalidCredentialsMsg = `Incorrect e-mail or password. Attempts left: ${remaining}`;
+        const invalidCredentialsMsg = `Invalid e-mail or password. Attempts left: ${remaining}`;
 
-            if (!user) {
-                await bcrypt.compare(password, await getDummyHash());
-                await recordFailedLogin(email);
-                throw graphqlError(invalidCredentialsMsg, "BAD_USER_INPUT", 401);
-            }
-
-            const passwordMatches =
-                typeof user.password === "string" && (await bcrypt.compare(password, user.password));
-
-            if (!passwordMatches) {
-                await recordFailedLogin(email);
-                throw graphqlError(invalidCredentialsMsg, "BAD_USER_INPUT", 401);
-            }
-
-            await clearLoginRateLimit(email);
-
-            return {
-                id: user._id.toString(),
-                username: user.username,
-                email: user.email,
-            };
-        } catch (error) {
-            if (error instanceof GraphQLError) throw error;
-
-            console.error("Erro ao validar login:", error);
-            throw graphqlError("Internal server error.", "INTERNAL_SERVER_ERROR", 500);
+        if (!user) {
+            await bcrypt.compare(password, await getDummyHash());
+            throw graphqlError(invalidCredentialsMsg, "BAD_USER_INPUT", 401);
         }
+
+        const passwordMatches =
+            typeof user.password === "string" && (await bcrypt.compare(password, user.password));
+
+        if (!passwordMatches) {
+            throw graphqlError(invalidCredentialsMsg, "BAD_USER_INPUT", 401);
+        }
+
+        await clearLoginRateLimit(email);
+
+        return {
+            id: user._id.toString(),
+            username: user.username,
+            email: user.email,
+        };
+    } catch (error) {
+        if (error instanceof GraphQLError) throw error;
+
+        // Falha do servidor (banco fora, rede): não conta como tentativa do usuário
+        await refundLoginAttempt(email);
+        console.error("Erro ao validar login:", error);
+        throw graphqlError("We couldn't sign you in right now. Please try again.", "INTERNAL_SERVER_ERROR", 500);
     }
+}
 
     @Query(() => User)
     async getDataUser(): Promise<User> {

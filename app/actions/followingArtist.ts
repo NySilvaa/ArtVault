@@ -1,13 +1,27 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { graphqlRequest } from "../api/graphql/client";
 
-interface ToggleFollowResult {
-  toggleFollowArtist: { following: boolean };
+interface PainterSummary {
+  id: string;
+  stage_name: string;
+  bio?: string;
+  cover_photo: string;
+  artworks: number;
+  followers: number;
 }
 
+interface ArtworksSummary{
+   id: string;
+   title: string;
+  image?: string;
+   artist_id: string;
+}
+
+// ---------- Seguir / deixar de seguir ----------
 export async function toggleFollowArtist(idArtist: string) {
-  const result = await graphqlRequest<ToggleFollowResult>(
+  const result = await graphqlRequest<{ toggleFollowArtist: { following: boolean } }>(
     `
       mutation ToggleFollowArtist($idArtist: String!) {
         toggleFollowArtist(idArtist: $idArtist) {
@@ -20,30 +34,25 @@ export async function toggleFollowArtist(idArtist: string) {
   );
 
   if (!result.success) {
-    return { success: false, following: null, message: result.error };
+    return { success: false as const, following: null, message: result.error };
   }
+
+  // Refaz as listas "seguindo" e "sugeridos" na tela, sem recarregar a página
+  revalidatePath("/Account", "layout");
+  revalidatePath("/painters");
 
   const { following } = result.data.toggleFollowArtist;
 
   return {
-    success: true,
-    following, // o client agora sabe exatamente o novo estado
-    message: following ? "Você está seguindo este artista." : "Você deixou de seguir este artista.",
+    success: true as const,
+    following,
+    message: following ? "You are now following this artist." : "You unfollowed this artist.",
   };
 }
 
-interface GetArtistFollowedResult {
-  getArtistFollowed: Array<{
-    id: string;
-    stage_name: string;
-    cover_photo: string;
-    artworks: number;
-    followers: number;
-  }>;
-}
-
+// ---------- Artistas que o usuário já segue ----------
 export async function getPaintersFollowed() {
-  const result = await graphqlRequest<GetArtistFollowedResult>(
+  const result = await graphqlRequest<{ getArtistFollowed: PainterSummary[] }>(
     `
       query {
         getArtistFollowed {
@@ -60,28 +69,18 @@ export async function getPaintersFollowed() {
 
   if (!result.success) {
     console.error("Erro ao buscar artistas seguidos:", result.error);
-    return { data: [], error: result.error };
+    return { data: [] as PainterSummary[], error: result.error };
   }
 
   return { data: result.data.getArtistFollowed, error: null };
 }
 
-interface GetPaintersDataResult {
-  getPaintersData: Array<{
-    id: string;
-    stage_name: string;
-    bio: string;
-    cover_photo: string;
-    artworks: number;
-    followers: number;
-  }>;
-}
-
+// ---------- Sugeridos: todos, EXCETO os que o usuário já segue ----------
 export async function getPaintersAll() {
-  const result = await graphqlRequest<GetPaintersDataResult>(
+  const result = await graphqlRequest<{ getPaintersData: PainterSummary[] }>(
     `
       query {
-        getPaintersData {
+        getPaintersData(excludeFollowed: true) {
           id
           stage_name
           bio
@@ -96,22 +95,21 @@ export async function getPaintersAll() {
 
   if (!result.success) {
     console.error("Erro ao buscar artistas:", result.error);
-    return { data: [], error: result.error };
+    return { data: [] as PainterSummary[], error: result.error };
   }
 
   return { data: result.data.getPaintersData, error: null };
 }
 
-export async function getPublicPainters() {
-  const result = await graphqlRequest<GetPaintersDataResult>(
+export async function getArtworksAll() {
+  const result = await graphqlRequest<{ getArtworks: ArtworksSummary[] }>(
     `
       query {
-        getPaintersData(excludeFollowed: false) {
-          id
-          stage_name
-          bio
-          cover_photo
-          artworks
+        getArtworks(excludeFollowed: true) {
+           id,
+           title,
+          image,
+          artist_id,
         }
       }
     `,
@@ -120,7 +118,33 @@ export async function getPublicPainters() {
 
   if (!result.success) {
     console.error("Erro ao buscar artistas:", result.error);
-    return { data: [], error: result.error };
+    return { data: [] as ArtworksSummary[], error: result.error };
+  }
+
+  return { data: result.data.getArtworks, error: null };
+}
+
+// ---------- Página pública /painters: todos, inclusive os seguidos ----------
+export async function getPublicPainters() {
+  const result = await graphqlRequest<{ getPaintersData: PainterSummary[] }>(
+    `
+      query {
+        getPaintersData(excludeFollowed: false) {
+          id
+          stage_name
+          bio
+          cover_photo
+          artworks
+          followers
+        }
+      }
+    `,
+    {}
+  );
+
+  if (!result.success) {
+    console.error("Erro ao buscar artistas:", result.error);
+    return { data: [] as PainterSummary[], error: result.error };
   }
 
   return { data: result.data.getPaintersData, error: null };

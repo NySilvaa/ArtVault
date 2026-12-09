@@ -10,13 +10,14 @@ import { UserResolver } from "@/app/api/graphql/Resolvers/UserResolver";
 import { PaintersResolver } from "./Resolvers/PaintersResolver";
 import { PasswordResetResolver } from "./Resolvers/ResetPwResolver";
 import { FeedbackResolver } from "./Resolvers/FeedbackResolver";
+import { ArtworksResolver } from "./Resolvers/ArtworkResolver";
 
 const isProduction = process.env.NODE_ENV === "production";
 const MAX_BODY_BYTES = 6 * 1024 * 1024;
 
 const serverPromise = (async () => {
   const schema = await buildSchema({
-    resolvers: [UserResolver, PaintersResolver, PasswordResetResolver, FeedbackResolver],
+    resolvers: [UserResolver, PaintersResolver, PasswordResetResolver, FeedbackResolver, ArtworksResolver],
     validate: false,
     emitSchemaFile: isProduction ? false : path.resolve(__dirname, "schemas/SchemaGraphQl.gql"),
   });

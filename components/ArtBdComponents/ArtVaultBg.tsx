@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import * as THREE from "three";
 import gsap from "gsap";
@@ -11,37 +11,17 @@ import styles from "@/public/css/art-vault-bd.module.css";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
-  ScrollTrigger.config({ ignoreMobileResize: true }); 
+  ScrollTrigger.config({ ignoreMobileResize: true });
 }
 
 const CONFIG = { spacingX: 45, pWidth: 14, pHeight: 18, camZ: 30, wallAngleY: -0.25 };
+const MAX_SLIDES = 4;
 
-const SLIDES = [
-  {
-    image: "/images/gallery/slide-0.jpg",
-    title: ["Ethereal ", "Form"],
-    description: "Captured in the gentle light of early morning, this piece explores the boundaries between reality and abstraction. The soft textures invite the viewer to look closer, revealing layers of complexity hidden within the simplicity.",
-    artist: "Elena Varas", year: "2023", medium: "Oil on Linen",
-  },
-  {
-    image: "/images/gallery/slide-1.jpg",
-    title: ["Geometric ", "Silence"],
-    description: "A study in precision and balance. By stripping away organic chaos, the artist reveals the quiet mathematical purity that underlies nature. The composition demands a moment of stillness from its observer.",
-    artist: "Marcus Thorne", year: "2024", medium: "Acrylic & Graphite",
-  },
-  {
-    image: "/images/gallery/slide-2.jpg",
-    title: ["Fading ", "Horizons"],
-    description: "The horizon line serves as a metaphor for the future —always visible yet forever out of reach. The bleeding colors suggest the fluidity of memory and the inevitable passage of time.",
-    artist: "Isabella Rossi", year: "2022", medium: "Watercolor Wash",
-  },
-  {
-    image: "/images/gallery/slide-3.jpg",
-    title: ["The ", "Void"],
-    description: "A minimalist approach challenging the viewer to find meaning in emptiness. The texture of the canvas itself becomes the primary subject, inviting a purely tactile visual experience without distraction.",
-    artist: "Unknown", year: "Late 20th C.", medium: "Mixed Media",
-  },
-];
+const GET_ARTIST_NAME_QUERY = `
+  query GetArtistNameById($artistId: String!) {
+    getArtistNameById(artistId: $artistId)
+  }
+`;
 
 const getResponsiveScale = () => {
   const w = window.innerWidth;
@@ -52,25 +32,113 @@ const getResponsiveScale = () => {
   return 1;
 };
 
+export interface ArtworkItem {
+  id: string;
+  title: string;
+  image: string;
+  description: string;
+  year: number | string;
+  medium: string;
+  artist_id: string;
+}
+
+interface ArtworkInterface {
+  artworksDescriptions: ArtworkItem[];
+  graphqlEndpoint?: string;
+}
+
+function shuffleAndLimit<T>(items: T[], limit: number): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy.slice(0, limit);
+}
+
+function splitTitle(title: string): [string, string] {
+  const clean = title.trim();
+  const words = clean.split(/\s+/);
+  if (words.length <= 1) return [clean, ""];
+  const mid = Math.ceil(words.length / 2);
+  return [`${words.slice(0, mid).join(" ")} `, words.slice(mid).join(" ")];
+}
+
+async function fetchArtistName(artistId: string, endpoint: string): Promise<string> {
+  const res = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      query: GET_ARTIST_NAME_QUERY,
+      variables: { artistId },
+    }),
+  });
+
+  if (!res.ok) return "Unknown";
+  const json = await res.json();
+  return json?.data?.getArtistNameById || "Unknown";
+}
+
 let layoutScale = getResponsiveScale();
 
-export default function ArtVaultBg() {
+export default function ArtVaultBg({
+  artworksDescriptions,
+  graphqlEndpoint = "/api/graphql",
+}: ArtworkInterface) {
   const containerRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
+  const [artistNames, setArtistNames] = useState<Record<string, string>>({});
+
+  const selectedArtworks = useMemo(() => {
+    if (!artworksDescriptions || artworksDescriptions.length === 0) return [];
+    return shuffleAndLimit(artworksDescriptions, MAX_SLIDES);
+  }, [artworksDescriptions]);
+
+  useEffect(() => {
+    if (selectedArtworks.length === 0) return;
+    let cancelled = false;
+
+    const uniqueIds = Array.from(
+      new Set(selectedArtworks.map((art) => art.artist_id).filter(Boolean))
+    );
+
+    Promise.all(
+      uniqueIds.map(async (id) => {
+        const name = await fetchArtistName(id, graphqlEndpoint);
+        return [id, name] as const;
+      })
+    ).then((entries) => {
+      if (cancelled) return;
+      setArtistNames(Object.fromEntries(entries));
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedArtworks, graphqlEndpoint]);
+
+  const slides = useMemo(
+    () =>
+      selectedArtworks.map((item) => ({
+        ...item,
+        titleLines: splitTitle(item.title),
+        artist: artistNames[item.artist_id] ?? "...",
+      })),
+    [selectedArtworks, artistNames]
+  );
 
   useLayoutEffect(() => {
     const container = containerRef.current;
     const canvasHost = canvasRef.current;
-    if (!container || !canvasHost) return;
+    if (!container || !canvasHost || selectedArtworks.length === 0) return;
 
     window.scrollTo(0, 0);
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    const slideCount = SLIDES.length;
-    const totalDist = (slideCount - 1) * CONFIG.spacingX;
+    const slideCount = selectedArtworks.length;
+    const totalDist = Math.max(0, (slideCount - 1) * CONFIG.spacingX);
 
-    // Troca de slide: só mexe no DOM quando o índice muda
     const slideEls = Array.from(container.querySelectorAll<HTMLElement>("[data-slide]"));
     let activeIndex = -1;
     const setActive = (index: number) => {
@@ -84,7 +152,7 @@ export default function ArtVaultBg() {
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     } catch {
-      return; // sem WebGL: o texto do primeiro slide continua visível
+      return;
     }
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, finePointer ? 2 : 1.5));
@@ -105,17 +173,18 @@ export default function ArtVaultBg() {
 
     const scrollStatus = { current: 0 };
 
-  const positionCamera = () => {
-  const val = scrollStatus.current * layoutScale;
-  camera.position.x = val * Math.cos(CONFIG.wallAngleY);
-  camera.position.z = CONFIG.camZ - val * Math.sin(CONFIG.wallAngleY);
-};
+    const positionCamera = () => {
+      const val = scrollStatus.current * layoutScale;
+      camera.position.x = val * Math.cos(CONFIG.wallAngleY);
+      camera.position.z = CONFIG.camZ - val * Math.sin(CONFIG.wallAngleY);
+    };
 
     const textureLoader = new THREE.TextureLoader();
+    textureLoader.setCrossOrigin("anonymous");
     const planeGeo = new THREE.PlaneGeometry(CONFIG.pWidth, CONFIG.pHeight);
     const textures: THREE.Texture[] = [];
 
-    SLIDES.forEach((slide, i) => {
+    selectedArtworks.forEach((slide, i) => {
       const group = new THREE.Group();
       group.position.set(i * CONFIG.spacingX, 0, 0);
 
@@ -137,33 +206,33 @@ export default function ArtVaultBg() {
       group.add(shadow, mesh, outline);
       galleryGroup.add(group);
     });
+
     const ctx = gsap.context(() => {
+      if (totalDist === 0) return;
+
       gsap
-  .timeline({
-    scrollTrigger: {
-      trigger: container,
-      start: "top top",
-      end: `+=${totalDist * 20}`,
-      pin: true,
-      refreshPriority: 1,
-      scrub: reduceMotion ? true : 1,
-      // sem onUpdate aqui: a troca de texto fica na animação abaixo
-    },
-  })
-  .to(scrollStatus, {
-    current: totalDist,
-    ease: "none",
-    onUpdate: () => {
-      positionCamera();
-      // O texto acompanha a posição real da câmera, e não a rolagem crua (que adianta ~1 s por causa do scrub)
-      setActive(Math.round(scrollStatus.current / CONFIG.spacingX));
-    },
-  });
+        .timeline({
+          scrollTrigger: {
+            trigger: container,
+            start: "top top",
+            end: `+=${totalDist * 20}`,
+            pin: true,
+            refreshPriority: 1,
+            scrub: reduceMotion ? true : 1,
+          },
+        })
+        .to(scrollStatus, {
+          current: totalDist,
+          ease: "none",
+          onUpdate: () => {
+            positionCamera();
+            setActive(Math.round(scrollStatus.current / CONFIG.spacingX));
+          },
+        });
     }, container);
 
     const refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 100);
 
-    // Renderiza só enquanto a galeria está na tela e a aba está visível
     let frameId = 0;
     let running = false;
     let inView = true;
@@ -189,7 +258,6 @@ export default function ArtVaultBg() {
     document.addEventListener("visibilitychange", update);
     update();
 
-    // Parallax do mouse: só com mouse e sem redução de movimento
     let onMouseMove: ((e: MouseEvent) => void) | null = null;
     if (finePointer && !reduceMotion) {
       const rotX = gsap.quickTo(camera.rotation, "x", { duration: 0.5 });
@@ -216,7 +284,6 @@ export default function ArtVaultBg() {
       renderer.setSize(w, window.innerHeight);
     };
     window.addEventListener("resize", handleResize);
-    
 
     return () => {
       window.clearTimeout(refreshTimer);
@@ -240,29 +307,42 @@ export default function ArtVaultBg() {
       renderer.forceContextLoss();
       renderer.domElement.remove();
     };
-  }, []);
+  }, [selectedArtworks]);
+
+  if (slides.length === 0) {
+    return null;
+  }
 
   return (
     <section ref={containerRef} id="gallery-wrapper" className={styles.galleryWrapper}>
-      <Link href="/" className={`${styles.logo} ${leotaroFree.className}`}>ART VAULT GALLERY</Link>
+      <Link href="/" className={`${styles.logo} ${leotaroFree.className}`}>
+        ART VAULT GALLERY
+      </Link>
       <div className={styles.canvasWp}>
         <div ref={canvasRef} className={styles.canvasContainer} aria-hidden="true" />
       </div>
 
       <div className={styles.uiLayer}>
-        {SLIDES.map((slide, i) => (
-          <div key={slide.title.join("-")} data-slide id={`slide-${i}`} className={styles.slideContent}>
+        {slides.map((slide, i) => (
+          <div key={slide.id} data-slide id={`slide-${i}`} className={styles.slideContent}>
             <span className={styles.catalogueNumber}>{String(i + 1).padStart(2, "0")} / Collection</span>
             <h2 className={leotaroFree.className}>
-              {slide.title[0]}
-              <br />
-              {slide.title[1]}
+              {slide.titleLines[0]}
+              {slide.titleLines[1] && (
+                <>
+                  <br />
+                  {slide.titleLines[1]}
+                </>
+              )}
             </h2>
             <div className={`${styles.description} ${satoshiLight.className}`}>{slide.description}</div>
             <div className={styles.metaGrid}>
-              <span className={styles.metaLabel}>Artist</span><span className={styles.metaValue}>{slide.artist}</span>
-              <span className={styles.metaLabel}>Year</span><span className={styles.metaValue}>{slide.year}</span>
-              <span className={styles.metaLabel}>Medium</span><span className={styles.metaValue}>{slide.medium}</span>
+              <span className={styles.metaLabel}>Artist</span>
+              <span className={styles.metaValue}>{slide.artist}</span>
+              <span className={styles.metaLabel}>Year</span>
+              <span className={styles.metaValue}>{slide.year}</span>
+              <span className={styles.metaLabel}>Medium</span>
+              <span className={styles.metaValue}>{slide.medium}</span>
             </div>
           </div>
         ))}

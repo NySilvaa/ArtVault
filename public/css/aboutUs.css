@@ -124,10 +124,12 @@ nav.navigationAboutUs{
 }
 
 @media (max-width: 768px) {
+  .aboutUsSection .logo{margin-right: 10px;}
+
   .aboutUsSection .navigationAboutUs{
     padding: 10px;
     flex-wrap: nowrap;
-    width: auto;
+    width: auto;  
 
     ul{
        background-color: rgba(19, 29, 56, 0.85);
@@ -149,10 +151,6 @@ nav.navigationAboutUs{
       width: 30px;
       height: 30px;
     }
-  }
-
-  .aboutUsBg{
-    height: 40vh;
   }
 
   .aboutUsDesc{
@@ -190,12 +188,10 @@ nav.navigationAboutUs{
 }
 
 @media (max-width: 480px) {
-  .aboutUsBg{
-    height: 45vh;
-  }
   
   .aboutUsDesc{
     padding: 20px;
+    min-height: 48vh;
 
     .nameCreator{
         font-size: 1.3rem;

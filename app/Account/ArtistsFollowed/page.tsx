@@ -19,7 +19,6 @@ interface Painter {
   followers: number;
 }
 
-// Aspas e quebras de linha na URL não escapam do url("...")
 const coverStyle = (photo?: string): CSSProperties | undefined =>
   photo ? { backgroundImage: `url("${photo.replace(/["\\\r\n]/g, encodeURIComponent)}")` } : undefined;
 
@@ -46,6 +45,7 @@ function PaletteIcon() {
 }
 
 function ArtistCard({ painter, isFollowing = false }: { painter: Painter; isFollowing?: boolean }) {
+
   return (
     <article className={`${styles.cardArtists} ${styles.cardIndividual}`} style={coverStyle(painter.cover_photo)}>
       <div className={styles.border}>
@@ -61,7 +61,7 @@ function ArtistCard({ painter, isFollowing = false }: { painter: Painter; isFoll
             <span className="sr-only"> artworks</span>
           </li>
           <li className={styles.fa}>
-            <FollowButton idArtist={painter.id} followedArtist={isFollowing} />
+            <FollowButton idArtist={painter.id} followedArtist={isFollowing} artistName={painter.stage_name} />
           </li>
         </ul>
       </div>
@@ -70,10 +70,12 @@ function ArtistCard({ painter, isFollowing = false }: { painter: Painter; isFoll
 }
 
 export default async function ArtistsFollowedPage() {
-  const [all, followed] = await Promise.all([getPaintersAll(), getPaintersFollowed()]);
+ const [all, followed] = await Promise.all([getPaintersAll(), getPaintersFollowed()]);
 
-  const suggested: Painter[] = all.data ?? [];
-  const following: Painter[] = followed.data ?? [];
+const following: Painter[] = followed.data ?? [];
+const followingIds = new Set(following.map((painter) => painter.id));
+
+const suggested: Painter[] = (all.data ?? []).filter((painter: Painter) => !followingIds.has(painter.id));
 
   return (
     <div className={`${styles.container} container`}>

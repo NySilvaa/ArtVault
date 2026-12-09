@@ -51,10 +51,20 @@ export async function recordFailedLogin(identifier: string, scope = "login"): Pr
   }
 }
 
-export async function clearLoginRateLimit(identifier: string, scope = "login"): Promise<void> {
+export async function clearLoginRateLimit(identifier: string, scope = "Login"): Promise<void> {
   try {
     await redis.del(rateLimitKey(identifier, scope));
   } catch (error) {
     console.error("Erro ao limpar rate limit no Redis:", error);
+  }
+}
+
+export async function refundLoginAttempt(identifier: string, scope = "login"): Promise<void> {
+  const key = rateLimitKey(identifier, scope);
+  try {
+    const left = await redis.decr(key);
+    if (left <= 0) await redis.del(key);
+  } catch (error) {
+    console.error("Erro ao devolver tentativa (Redis):", error);
   }
 }

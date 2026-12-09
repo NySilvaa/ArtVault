@@ -16,12 +16,19 @@ interface ArtSearchModalProps {
 
 type Status = "idle" | "loading" | "done" | "error";
 
+interface SearchResponse {
+  key: string;
+  data: ArtworkResult[];
+  error: boolean;
+}
+
+// Fora do componente: o useSyncExternalStore precisa de uma função estável
+const subscribe = () => () => {};
+
 export default function ArtSearchModal({ isOpen, onClose, onSelectArtist }: ArtSearchModalProps) {
   const [authorSearch, setAuthorSearch] = useState("");
   const [artSearch, setArtSearch] = useState("");
-  const [results, setResults] = useState<ArtworkResult[]>([]);
-  const [status, setStatus] = useState<Status>("idle");
-  const subscribe = () => () => {};
+  const [response, setResponse] = useState<SearchResponse | null>(null);
 
   const dialogRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -30,6 +37,17 @@ export default function ArtSearchModal({ isOpen, onClose, onSelectArtist }: ArtS
   });
 
   const mounted = useSyncExternalStore(subscribe, () => true, () => false);
+
+  // Valores derivados da busca: não são estado, então não precisam de setState dentro de effect
+  const author = authorSearch.trim();
+  const art = artSearch.trim();
+  const hasQuery = Boolean(author || art);
+  const queryKey = `${author}\u0000${art}`;
+
+  // Só vale a resposta que corresponde ao que está digitado agora
+  const current = response?.key === queryKey ? response : null;
+  const status: Status = !hasQuery ? "idle" : !current ? "loading" : current.error ? "error" : "done";
+  const results = hasQuery && current ? current.data : [];
 
   // Foco, Esc, trava de rolagem e retorno do foco ao fechar
   useEffect(() => {
@@ -68,30 +86,18 @@ export default function ArtSearchModal({ isOpen, onClose, onSelectArtist }: ArtS
     };
   }, [isOpen]);
 
-  // Busca com debounce; "cancelled" descarta respostas antigas
+  // Busca com debounce. O setState só roda DEPOIS da resposta (dentro do callback), nunca direto no efeito
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || !hasQuery) return;
 
-    const author = authorSearch.trim();
-    const art = artSearch.trim();
-
-    if (!author && !art) {
-      setResults([]);
-      setStatus("idle");
-      return;
-    }
-
-    setStatus("loading");
     let cancelled = false;
 
     const timer = setTimeout(async () => {
       try {
         const { data, error } = await searchArtworksAction(author, art);
-        if (cancelled) return;
-        setResults(data);
-        setStatus(error ? "error" : "done");
+        if (!cancelled) setResponse({ key: queryKey, data, error: Boolean(error) });
       } catch {
-        if (!cancelled) setStatus("error");
+        if (!cancelled) setResponse({ key: queryKey, data: [], error: true });
       }
     }, 300);
 
@@ -99,13 +105,12 @@ export default function ArtSearchModal({ isOpen, onClose, onSelectArtist }: ArtS
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [authorSearch, artSearch, isOpen]);
+  }, [isOpen, hasQuery, author, art, queryKey]);
 
   const reset = () => {
     setAuthorSearch("");
     setArtSearch("");
-    setResults([]);
-    setStatus("idle");
+    setResponse(null);
   };
 
   const handleSelect = (artistId: string) => {
@@ -114,8 +119,6 @@ export default function ArtSearchModal({ isOpen, onClose, onSelectArtist }: ArtS
   };
 
   if (!mounted) return null;
-
-  const hasQuery = Boolean(authorSearch.trim() || artSearch.trim());
 
   return createPortal(
     <AnimatePresence onExitComplete={reset}>

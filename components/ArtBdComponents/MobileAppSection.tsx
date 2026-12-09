@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { leotaroFree, satoshiLight } from "@/libs/fonts";
 import styles from "@/public/css/art-vault-bd.module.css";
+import Image from "next/image";
 
 const STORE_LINKS = {
   google: "", // URL da Play Store, quando existir
@@ -18,7 +19,7 @@ interface StoreButtonProps {
 function StoreButton({ href, storeClass, icon, caption, name }: StoreButtonProps) {
   const inner = (
     <>
-      <span className={styles.icon} aria-hidden="true">{icon}</span>
+      <span className={styles.icon} aria-hidden="true"><Image src={icon} width={30} height={30} alt="Logo" /></span>
       <span className={`${styles.buttonText} ${storeClass}`}>
         <span>{href ? caption : "Coming soon on"}</span>
         <span>{name}</span>
@@ -58,14 +59,14 @@ export default function MobileAppSection() {
             storeClass={styles.google}
             caption="Get it on"
             name="Google Play"
-            icon={/* seu <svg> do Google Play, sem alterações */ null}
+            icon={`/images/logo_play_store.png`}
           />
           <StoreButton
             href={STORE_LINKS.apple}
             storeClass={styles.apple}
             caption="Download from"
             name="App Store"
-            icon={/* seu <svg> da Apple, sem alterações */ null}
+            icon={`/images/logo_apple_store.png`}
           />
         </div>
       </div>

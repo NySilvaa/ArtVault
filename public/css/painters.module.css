@@ -33,7 +33,7 @@
 
 nav.paintersNav .container{justify-content: space-between;}
 
-h2.paintersTittle{
+h1.paintersTittle{
     font-size: 2.7rem;
     letter-spacing: 1px;
 }
@@ -80,7 +80,7 @@ span.paintersDescription{font-size: 0.9rem;}
 @media (max-width: 1200px) {
   .painters{padding: 70px 0;}
 
-  h2.paintersTittle{
+  h1.paintersTittle{
     font-size: 2.3rem;
   }
 
@@ -119,7 +119,7 @@ span.paintersDescription{font-size: 0.9rem;}
 
   .painters{padding: 50px 0;}
 
-  h2.paintersTittle{
+  h1.paintersTittle{
     font-size: 1.9rem;
     margin-top: 50px;
   }
@@ -157,7 +157,7 @@ span.paintersDescription{font-size: 0.9rem;}
 
   .painters{padding: 35px 0;}
 
-  h2.paintersTittle{
+  h1.paintersTittle{
     font-size: 1.6rem;
   }
 
@@ -183,7 +183,7 @@ span.paintersDescription{font-size: 0.9rem;}
     }
   }
 
-  h2.paintersTittle{
+  h1.paintersTittle{
     font-size: 1.4rem;
   }
 }

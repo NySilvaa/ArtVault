@@ -27,7 +27,7 @@
   display: flex;                 /* novo: centraliza a pintura dentro do cartão */
   justify-content: center;       /* novo */
   align-items: center;           /* novo */
-  width: min(440px, 100vw);
+  width: min(70%, 100vw);
   height: min(92vh, 860px);
   height: min(92dvh, 860px);
   border-radius: 24px;
@@ -205,9 +205,7 @@
   }
 }
 
-/* ======================= RESPONSIVIDADE ======================= */
 
-/* Altura de tela pequena (notebooks baixos, celular deitado) */
 @media (max-height: 640px) {
   .title{
     font-size: 1.6rem;
@@ -227,7 +225,6 @@
   }
 }
 
-/* Tablets pequenos / celulares: story ocupa a tela inteira */
 @media (max-width: 768px) {
   .navBtn{display: none;}
 
@@ -246,7 +243,6 @@
   .content{padding: 0 20px 32px 20px;}
 }
 
-/* Celulares */
 @media (max-width: 480px) {
   .title{font-size: 1.75rem;}
 
@@ -266,7 +262,6 @@
   }
 }
 
-/* Celulares muito pequenos */
 @media (max-width: 360px) {
   .title{font-size: 1.5rem;}
 

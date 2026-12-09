@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description: "Just Little About Our Journey",
 };
 
-const PROJECTS_URL = "https://...";
+const PROJECTS_URL = "https://github.com/NySilvaa";
 
 export default function AboutUsPage(){
     return (<>
@@ -44,7 +44,7 @@ export default function AboutUsPage(){
           <div className="aboutUsWp d_flex">
             <div className="aboutUsBg">
               <Image
-                src="/images/profile1.jpg"
+                src="/images/profile_img.jpg"
                 alt="Nycolas, creator of Art Vault"
                 fill
                 priority
@@ -68,7 +68,7 @@ export default function AboutUsPage(){
                 <div className="otherProjects">
                   <span className={`${satoshiLight.className} descriptionProjects`}>Do You Wanna Check Out My Other Projects? Click Below</span>
                   <div></div>
-                  <Link href={PROJECTS_URL} className="projectsLink txtBlue bgGold d_inlineBlock txtCenter">Projects</Link>
+                  <Link href={PROJECTS_URL} target="_blank" className="projectsLink txtBlue bgGold d_inlineBlock txtCenter">Projects</Link>
                 </div>
               </div>
             </div>

@@ -12,13 +12,47 @@ import SmoothScroll from "@/components/ArtBdComponents/ScrollSmooth"
 
 import { leotaroFree, satoshiLight } from "@/libs/fonts"
 import styles from "@/public/css/art-vault-bd.module.css"
+import { getArtworksAction } from "../actions/artworks"
 
 export const metadata: Metadata = {
   title: "Art Vault - Your Art Gallery",
   description: "Our Main Page | Check Out Our Better Services",
 };
 
-export default function ArtVault_BrandingPage() {
+interface ArtworkItem {
+  id: string;
+  title: string;
+  image: string;
+  medium?: string;
+  year?: number;
+  description?: string;
+  artist_id?: string;
+}
+
+export default async function ArtVault_BrandingPage() {
+  const { data, error } = await getArtworksAction()
+
+  if(error)
+    console.log(`Algo falhou ${error}`)
+
+  const artworksData = data?.items
+
+  const artworksScrollImg: ArtworkItem[] = artworksData?.map((item) => ({
+    id: item.id,
+    title: item.title,
+    image: item.image,
+  }));
+
+   const artworksArtVaultBg: ArtworkItem[] = artworksData?.map((item) => ({
+    id: item.id,
+    title: item.title,
+    image: item.image,
+    description: item.description,
+    medium: item.medium,
+    year: item.year,
+    artist_id: item.artist_id,
+  }));
+
   return (
     <>
       <section className={styles.pageWp}>
@@ -26,7 +60,7 @@ export default function ArtVault_BrandingPage() {
             <SmoothScroll />
           <h1 className="sr-only">Art Vault Gallery</h1>
 
-          <ArtVaultBg />
+          <ArtVaultBg artworksDescriptions={artworksArtVaultBg} />
 
           <ScrollLetters
             texts={["Art That Moves The Gaze -", "Where The Stroke Comes To Life -"]}
@@ -67,11 +101,11 @@ export default function ArtVault_BrandingPage() {
           </section>
 
           <section className={styles.brandShowed}>
-            <Image src="/images/news.jpg" width={1100} height={700} sizes="100vw" alt="Art Vault on the News" />
+            <Image src="/images/news.jpg" width={1100} height={700} sizes="100vw" loading="eager" alt="Art Vault on the News" />
           </section>
 
           <section className={styles.scrollImgs} data-cursor="on-dark">
-            <ScrollImgs />
+            <ScrollImgs artworks={artworksScrollImg} />
           </section>
 
           <section className={`${styles.singUpPlatforms} light-section`}>

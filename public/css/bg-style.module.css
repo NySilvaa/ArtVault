@@ -211,7 +211,7 @@ nav.navigation{
 
 
 .menu {
-  --menu-offset: 200px;
+  --menu-offset: 0px;
   --menu-item-size: 4rem;
   --menu-item-gap: 30px;
   position: fixed;

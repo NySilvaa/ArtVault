@@ -4,7 +4,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 if (typeof window !== "undefined") gsap.registerPlugin(ScrollTrigger);
 
-export function useScrollImgConfig(containerRef: RefObject<HTMLElement | null>) {
+export  function useScrollImgConfig(containerRef: RefObject<HTMLElement | null>) {
+
   useLayoutEffect(() => {
     const container = containerRef.current;
     if (!container) return;

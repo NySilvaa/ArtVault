@@ -1,81 +1,48 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { graphqlRequest } from "../api/graphql/client";
 import { createUserSession } from "./session";
-
-const FETCH_TIMEOUT_MS = 10_000;
+import { ROUTES } from "@/libs/route";
 
 const LOGIN_MUTATION = `
-    mutation LoginUsuario($email: String!, $password: String!) {
-        checkUserLogin(email: $email, password: $password) {
-            id
-            email
-            username
-        }
+  mutation LoginUsuario($email: String!, $password: String!) {
+    checkUserLogin(email: $email, password: $password) {
+      id
+      email
+      username
     }
+  }
 `;
 
 export async function checkUser(prevState: unknown, formData: FormData) {
-    const email = formData.get("user") as string;
-    const fail = (error: string) => ({ error, email });
-    const password = formData.get("password") as string;
+  const email = String(formData.get("user") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
 
-    if (!email || !password) {
-        return fail( "Por favor, preencha todos os campos." );
-    }
+  if (!email || !password) {
+    return { error: "Please fill in all fields.", email };
+  }
 
-    const endpoint = process.env.GRAPHQL_ENDPOINT;
-    if (!endpoint) {
-        console.error("GRAPHQL_ENDPOINT não configurada!");
-        return fail("Erro de configuração no servidor." );
-    }
+  const result = await graphqlRequest<{ checkUserLogin: { id: string; email: string; username: string } }>(
+    LOGIN_MUTATION,
+    { email, password }
+  );
 
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  if (!result.success) {
+    return { error: result.error, email };
+  }
 
-    try {
-        const response = await fetch(endpoint, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                query: LOGIN_MUTATION,
-                variables: { email, password },
-            }),
-            cache: "no-store",
-            signal: controller.signal,
-        });
+  const user = result.data.checkUserLogin;
+  if (!user) {
+    return { error: "Something went wrong. Please try again.", email };
+  }
 
-        clearTimeout(timeoutId);
+  try {
+    await createUserSession({ id: user.id, email: user.email });
+  } catch (error) {
+    console.error("Erro ao criar a sessão:", error);
+    return { error: "We couldn't start your session. Please try again.", email };
+  }
 
-        if (!response.ok) {
-            console.error("GraphQL respondeu com status:", response.status);
-            return { error: "Erro de comunicação com o servidor." };
-        }
-
-        const result = await response.json();
-
-        if (result.errors && result.errors.length > 0) {
-            return { error: result.errors[0].message };
-        }
-
-        const userData = result.data?.checkUserLogin;
-
-        if (!userData) {
-            return { error: "Falha na autenticação dos dados." };
-        }
-
-        await createUserSession({ id: userData.id, email: userData.email });
-    } catch (error) {
-        clearTimeout(timeoutId);
-
-        if (error instanceof Error && error.name === "AbortError") {
-            console.error("Timeout ao autenticar usuário");
-            return { error: "Tempo de resposta excedido. Tente novamente." };
-        }
-
-        console.error("Erro ao autenticar usuário:", error);
-        return { error: "Falha na autenticação." };
-    }
-
-    redirect("/Account");
+  redirect(ROUTES.account); // fora do try/catch, como antes
 }
