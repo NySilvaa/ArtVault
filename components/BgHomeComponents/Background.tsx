@@ -10,6 +10,7 @@ import { ROUTES } from "@/libs/route";
 import { useMenuConfig } from "./MenuConfig";
 import { useContemplationMode } from "./ContemplationMode";
 import { useBoxInfo } from "./BoxInfo";
+import { AttentionTooltip } from "./AttentionTooltip";
 
 // O runtime e a cena do Spline só são baixados no navegador, sem travar o carregamento inicial
 const Spline = dynamic(() => import("@splinetool/react-spline"), {
@@ -172,6 +173,8 @@ export default function Background() {
         >
           Visit
         </Link>
+
+        <AttentionTooltip styles={styles} />
       </section>
 
       {SECTIONS.map((section) => {

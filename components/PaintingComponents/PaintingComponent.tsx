@@ -1,5 +1,6 @@
 "use client";
 
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion, useScroll, useTransform } from "motion/react";
@@ -7,21 +8,80 @@ import { motion, useScroll, useTransform } from "motion/react";
 import styles from "@/public/css/painting.module.css";
 import { leotaroFree, satoshiBold, satoshiLight } from "@/libs/fonts";
 import { ROUTES } from "@/libs/route";
-import type { ArtistWithArtworks } from "@/app/actions/types/artists";
 import ScrollRevealText from "./ScrollRevealComponent";
-import SlidePaintingComponent from "./SlidePaintingComponent";
 import RotatingDeck from "./GalleryTransitionComponent";
+import SlidePaintingComponent from "./SlidePaintingComponent";
+import type { ArtistWithArtworks } from "@/app/actions/types/artists";
+
+const BASE_X = 0;
+const BASE_Y = 40;
 
 export default function PaintingsComponent({ initialArtist }: { initialArtist: ArtistWithArtworks | null }) {
+    const heroSectionRef = useRef<HTMLElement | null>(null);
+    const descriptionSectionRef = useRef<HTMLElement | null>(null);
+    const cardRef = useRef<HTMLDivElement | null>(null);
+    const slotRef = useRef<HTMLDivElement | null>(null);
+
+    const [targetOffset, setTargetOffset] = useState({ x: 0, y: 380 });
+
+    // Usa scrollY direto para que novas seções abaixo de descriptionArt não alterem o progresso da animação
     const { scrollY } = useScroll();
 
-    const y = useTransform(scrollY, [240, 800], [40, 380]);
+    const updateTargetPosition = useCallback(() => {
+        const cardEl = cardRef.current;
+        const slotEl = slotRef.current;
+        if (!cardEl || !slotEl) return;
+
+        // Lê os valores atuais de x e y aplicados pelo motion.div para recuperar a posição original sem transform
+        const currentX = x.get();
+        const currentY = y.get();
+
+        const cardRect = cardEl.getBoundingClientRect();
+        const slotRect = slotEl.getBoundingClientRect();
+
+        const scrollLeft = window.scrollX;
+        const scrollTop = window.scrollY;
+
+        const unshiftedCardLeft = cardRect.left + scrollLeft - currentX;
+        const unshiftedCardTop = cardRect.top + scrollTop - currentY;
+
+        const slotCenterX = slotRect.left + scrollLeft + slotRect.width / 2 - cardRect.width / 2;
+        const slotCenterY = slotRect.top + scrollTop + slotRect.height / 2 - cardRect.height / 2;
+
+        setTargetOffset({
+            x: slotCenterX - unshiftedCardLeft,
+            y: slotCenterY - unshiftedCardTop,
+        });
+    }, []);
+
+    const x = useTransform(scrollY, [240, 800], [BASE_X, targetOffset.x]);
+    const y = useTransform(scrollY, [240, 800], [BASE_Y, targetOffset.y]);
     const rotateY = useTransform(scrollY, [240, 800], [0, 180]);
     const grayscale = useTransform(scrollY, [240, 800], ["100%", "0%"]);
 
+    useEffect(() => {
+        updateTargetPosition();
+
+        const resizeObserver = new ResizeObserver(() => {
+            requestAnimationFrame(updateTargetPosition);
+        });
+
+        if (heroSectionRef.current) resizeObserver.observe(heroSectionRef.current);
+        if (descriptionSectionRef.current) resizeObserver.observe(descriptionSectionRef.current);
+        if (slotRef.current) resizeObserver.observe(slotRef.current);
+
+        const handleResize = () => requestAnimationFrame(updateTargetPosition);
+        window.addEventListener("resize", handleResize);
+
+        return () => {
+            resizeObserver.disconnect();
+            window.removeEventListener("resize", handleResize);
+        };
+    }, [updateTargetPosition]);
+
     return (
         <main className={styles.painting}>
-            <section className={styles.bgMainPainting} data-cursor="on-dark">
+            <section ref={heroSectionRef} className={styles.bgMainPainting} data-cursor="on-dark">
                 <div className="container">
                     <nav aria-label="Main navigation" className={styles.navigation}>
                         <Link href={ROUTES.home} className={`${styles.logo} logo`} aria-label="Art Vault - home">
@@ -89,24 +149,40 @@ export default function PaintingsComponent({ initialArtist }: { initialArtist: A
                 <div className={styles.imgsBgMainPainting}>
                     <Image className={styles.img1} src="/images/artvault-bg2.jpg" width={150} height={120} alt="" />
                     <Image className={styles.img2} src="/images/artvault-bg3.jpg" width={180} height={150} alt="" />
-                    <div className="sticky top-20 flex justify-center mt-20">
+
+                    <div className="flex justify-center mt-20 z-20 pointer-events-none">
                         <motion.div
-                            style={{ y, rotateY, filter: grayscale }}
-                            className="w-64 h-64 rounded-2xl overflow-hidden shadow-2xl relative border-white"
+                            ref={cardRef}
+                            style={{ x, y, rotateY, filter: grayscale }}
+                            className="w-44 h-44 sm:w-56 sm:h-56 lg:w-64 lg:h-64 rounded-2xl overflow-hidden shadow-2xl relative border-white"
                         >
-                            <Image className="img3" src="/images/artvault-bg4.jpg" width={600} height={600} sizes="256px" alt="" />
+                            <Image
+                                className="img3 w-full h-full object-cover"
+                                src="/images/artvault-bg4.jpg"
+                                width={600}
+                                height={600}
+                                sizes="(max-width: 640px) 176px, (max-width: 1024px) 224px, 256px"
+                                alt=""
+                            />
                         </motion.div>
                     </div>
+
                     <Image className={styles.img4} src="/images/artvault-bg5.jpg" width={150} height={100} alt="" />
                 </div>
             </section>
 
-            <section className={`${styles.descriptionArt} light-section`}>
-                <div className={`${styles.container} container d_flex`}>
+            <section ref={descriptionSectionRef} className={`${styles.descriptionArt} light-section`}>
+                <div className={`${styles.container} container d_flex items-center justify-between gap-6`}>
                     <div className={styles.descArt1}>
                         <h2 className={`${styles.artworkName} txtGold ${satoshiBold.className}`}>Fluid Creativity</h2>
                         <p className={styles.creatorName}>Watch the Canvas Come Alive</p>
                     </div>
+
+                    <div
+                        ref={slotRef}
+                        aria-hidden="true"
+                        className="w-64 h-64 shrink-0 pointer-events-none"
+                    />
 
                     <div className={styles.descArt2}>
                         <p className={`${styles.descArtText} ${satoshiLight.className}`}>
