@@ -8,6 +8,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 import { leotaroFree, satoshiLight } from "@/libs/fonts";
 import styles from "@/public/css/art-vault-bd.module.css";
+import type { ArtworkItems } from "@/app/actions/types/artworks"
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -32,18 +33,8 @@ const getResponsiveScale = () => {
   return 1;
 };
 
-export interface ArtworkItem {
-  id: string;
-  title: string;
-  image: string;
-  description: string;
-  year: number | string;
-  medium: string;
-  artist_id: string;
-}
-
 interface ArtworkInterface {
-  artworksDescriptions: ArtworkItem[];
+  artworksDescriptions: ArtworkItems[];
   graphqlEndpoint?: string;
 }
 
@@ -93,6 +84,7 @@ export default function ArtVaultBg({
     if (!artworksDescriptions || artworksDescriptions.length === 0) return [];
     return shuffleAndLimit(artworksDescriptions, MAX_SLIDES);
   }, [artworksDescriptions]);
+  
 
   useEffect(() => {
     if (selectedArtworks.length === 0) return;
@@ -104,7 +96,7 @@ export default function ArtVaultBg({
 
     Promise.all(
       uniqueIds.map(async (id) => {
-        const name = await fetchArtistName(id, graphqlEndpoint);
+        const name = await fetchArtistName(id ?? "", graphqlEndpoint);
         return [id, name] as const;
       })
     ).then((entries) => {
@@ -122,7 +114,7 @@ export default function ArtVaultBg({
       selectedArtworks.map((item) => ({
         ...item,
         titleLines: splitTitle(item.title),
-        artist: artistNames[item.artist_id] ?? "...",
+        artist: artistNames[item.artist_id ?? ""] ?? "...",
       })),
     [selectedArtworks, artistNames]
   );

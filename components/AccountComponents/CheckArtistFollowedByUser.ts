@@ -9,21 +9,24 @@ export function useCheckArtistFollowed(idArtist: string) {
   const [responseMsg, setResponseMsg] = useState<string | null>(null);
 
   const toggleFollow = useCallback(async () => {
-    if (!idArtist) return;
+  if (!idArtist) return;
 
-    setLoading(true);
-    try {
-      const res = await toggleFollowArtist(idArtist);
-      console.log("Resposta da Server Action:", res);
+  setLoading(true);
+  try {
+    const res = await toggleFollowArtist(idArtist);
+    console.log("Resposta da Server Action:", res);
 
-      setResponseMsg(res ?? null);
-      setFollowing((prev) => !prev);
-    } catch (error) {
-      console.error("Erro ao executar a ação do artista:", error);
-    } finally {
-      setLoading(false);
+    setResponseMsg(res.message);
+
+    if (res.success) {
+      setFollowing(res.following);
     }
-  }, [idArtist]);
+  } catch (error) {
+    console.error("Erro ao executar a ação do artista:", error);
+  } finally {
+    setLoading(false);
+  }
+}, [idArtist]);
 
   return {
     following,

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ImageProps } from "next/image";
 import { leotaroFree, satoshiLight } from "@/libs/fonts";
 import styles from "@/public/css/art-vault-bd.module.css";
 import Image from "next/image";
@@ -11,7 +11,7 @@ const STORE_LINKS = {
 interface StoreButtonProps {
   href?: string;
   storeClass: string;
-  icon: ReactNode;
+  icon: ImageProps["src"];
   caption: string;
   name: string;
 }

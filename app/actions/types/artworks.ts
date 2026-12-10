@@ -18,3 +18,13 @@ export interface GalleryArtworksPage {
   total: number;
   hasMore: boolean;
 }
+
+export interface ArtworkItems {
+  id: string;
+  title: string;
+  image: string;
+  medium?: string;
+  year?: number;
+  description?: string;
+  artist_id?: string;
+}

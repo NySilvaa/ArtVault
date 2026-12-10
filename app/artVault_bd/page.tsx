@@ -9,6 +9,7 @@ import MobileAppSection from "@/components/ArtBdComponents/MobileAppSection"
 import Footer from "@/components/ArtBdComponents/Footer"
 import BtnBackToStart from "@/components/ArtBdComponents/BtnBackToStartComponent"
 import SmoothScroll from "@/components/ArtBdComponents/ScrollSmooth"
+import type { ArtworkItems } from "@/app/actions/types/artworks"
 
 import { leotaroFree, satoshiLight } from "@/libs/fonts"
 import styles from "@/public/css/art-vault-bd.module.css"
@@ -19,39 +20,29 @@ export const metadata: Metadata = {
   description: "Our Main Page | Check Out Our Better Services",
 };
 
-interface ArtworkItem {
-  id: string;
-  title: string;
-  image: string;
-  medium?: string;
-  year?: number;
-  description?: string;
-  artist_id?: string;
-}
-
 export default async function ArtVault_BrandingPage() {
   const { data, error } = await getArtworksAction()
 
   if(error)
     console.log(`Algo falhou ${error}`)
 
-  const artworksData = data?.items
+  const artworksData = data?.items ?? []
 
-  const artworksScrollImg: ArtworkItem[] = artworksData?.map((item) => ({
-    id: item.id,
-    title: item.title,
-    image: item.image,
-  }));
+const artworksScrollImg: ArtworkItems[] = artworksData.map((item) => ({
+  id: item.id,
+  title: item.title,
+  image: item.image,
+}))
 
-   const artworksArtVaultBg: ArtworkItem[] = artworksData?.map((item) => ({
-    id: item.id,
-    title: item.title,
-    image: item.image,
-    description: item.description,
-    medium: item.medium,
-    year: item.year,
-    artist_id: item.artist_id,
-  }));
+ const artworksArtVaultBg: ArtworkItems[] = artworksData.map((item) => ({
+  id: item.id,
+  title: item.title,
+  image: item.image,
+  description: item.description ?? "",
+  medium: item.medium ?? undefined,
+  year: item.year ?? undefined,
+  artist_id: item.artist_id,
+}))
 
   return (
     <>

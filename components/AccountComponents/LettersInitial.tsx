@@ -1,12 +1,13 @@
 "use client";
-import { motion, type AnimationControls } from "motion/react";
 import Image from 'next/image';
 import styles from "@/public/css/account.module.css";
+import { motion, useAnimationControls, type Variants } from "motion/react";
 
+type Controls = ReturnType<typeof useAnimationControls>;
 
 interface LettersInitialProps {
-  textControls: AnimationControls;   // era any
-  imageControls: AnimationControls;
+  textControls: Controls;
+  imageControls: Controls;
 }
 
 export default function LettersInitial({ textControls, imageControls }: LettersInitialProps) {
@@ -16,41 +17,41 @@ export default function LettersInitial({ textControls, imageControls }: LettersI
     exit: { transition: { staggerChildren: 0 } } 
   };
 
-  const textItemVariants = {
-    hidden: { y: "110%", opacity: 1 },
-    visible: { 
-      y: "0%", 
-      opacity: 1,
-      transition: { duration: 0.8, ease: [0.33, 1, 0.68, 1] } 
-    },
-    exit: { 
-      y: "-110%", 
-      transition: { duration: 0.6, ease: [0.45, 0, 0.55, 1] } 
-    }
-  };
+  const textItemVariants: Variants = {
+  hidden: { y: "110%", opacity: 1 },
+  visible: {
+    y: "0%",
+    opacity: 1,
+    transition: { duration: 0.8, ease: [0.33, 1, 0.68, 1] },
+  },
+  exit: {
+    y: "-110%",
+    transition: { duration: 0.6, ease: [0.45, 0, 0.55, 1] },
+  },
+};
 
-  const imageVariants = {
-    hidden: { 
-      opacity: 0,
-      width: 0,   
-      marginLeft: 0,
-      marginRight: 0
+ const imageVariants: Variants = {
+  hidden: {
+    opacity: 0,
+    width: 0,
+    marginLeft: 0,
+    marginRight: 0,
+  },
+  visible: {
+    opacity: 1,
+    width: "auto",
+    marginLeft: 15,
+    marginRight: 15,
+    transition: {
+      width: { duration: 0.8, ease: [0.33, 1, 0.68, 1] },
+      opacity: { duration: 0.4 },
     },
-    visible: { 
-      opacity: 1, 
-      width: "auto",
-      marginLeft: 15, 
-      marginRight: 15,
-      transition: { 
-        width: { duration: 0.8, ease: [0.33, 1, 0.68, 1] },
-        opacity: { duration: 0.4 }
-      }
-    },
-    exit: {
-      y: "-110%",
-      transition: { duration: 0.6 }
-    }
-  };
+  },
+  exit: {
+    y: "-110%",
+    transition: { duration: 0.6 },
+  },
+};
 
   return (
     <section className={`${styles.lettersInitial} lettersInital`} aria-hidden="true">
