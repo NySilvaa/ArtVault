@@ -4,7 +4,7 @@ import { jwtVerify } from "jose";
 const PROTECTED_PREFIX = "/Account";
 const LOGIN_PATH = "/login";
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
     const { pathname } = request.nextUrl;
     const token = request.cookies.get("token")?.value;
     const secretKey = process.env.JWT_SECRET;
