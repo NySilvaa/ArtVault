@@ -37,11 +37,8 @@ export async function toggleFollowArtist(idArtist: string) {
     return { success: false as const, following: null, message: result.error };
   }
 
-  // Refaz as listas "seguindo" e "sugeridos" na tela, sem recarregar a página
-  revalidatePath("/Account", "layout");
-  revalidatePath("/painters");
-
   const { following } = result.data.toggleFollowArtist;
+  revalidatePath("/Account/ArtistsFollowed");
 
   return {
     success: true as const,

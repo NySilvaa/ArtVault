@@ -5,7 +5,7 @@ import { Metadata } from "next";
 import styles from "@/public/css/painters.module.css";
 import { leotaroFree, satoshiLight } from "@/libs/fonts";
 import Footer from "@/components/ArtBdComponents/Footer";
-import { getPublicPainters, getArtworksAll } from "@/app/actions/followingArtist";
+import { getPublicPainters } from "@/app/actions/followingArtist";
 
 export const metadata: Metadata = {
   title: "Art Vault - Art Gallery | Painters",
@@ -14,10 +14,6 @@ export const metadata: Metadata = {
 
 export default async function PaintersPage() {
   const { data: painters, error } = await getPublicPainters();
-
-  const { data } = await getArtworksAll();
-
-  console.log(data)
 
   return (
     <section className={styles.pageWp} data-cursor="on-dark">

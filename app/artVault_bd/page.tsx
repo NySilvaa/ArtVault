@@ -24,7 +24,7 @@ export default async function ArtVault_BrandingPage() {
   const { data, error } = await getArtworksAction()
 
   if(error)
-    console.log(`Algo falhou ${error}`)
+    console.error(`Algo falhou ${error}`)
 
   const artworksData = data?.items ?? []
 

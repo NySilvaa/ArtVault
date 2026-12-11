@@ -18,3 +18,12 @@ export interface ArtistWithArtworks {
   cover_photo: string;
   artworks: ArtistArtwork[];
 }
+
+export interface PainterCard {
+  id: string;
+  stage_name: string;
+  cover_photo: string;
+  artworks: string;
+  followers: number;
+  following: boolean;
+}
