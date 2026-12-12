@@ -6,7 +6,10 @@ import { graphqlError } from "./errors";
 export async function getOptionalUserId(): Promise<string | null> {
     const cookieStore = await cookies();
     const token = cookieStore.get("token")?.value;
-    if (!token) return null;
+        if (!token) {
+        console.error("Auth: o cookie token não chegou ao GraphQL");
+        return null;
+    }
 
     const secretKey = process.env.JWT_SECRET;
     if (!secretKey) {
@@ -18,9 +21,10 @@ export async function getOptionalUserId(): Promise<string | null> {
         const secret = new TextEncoder().encode(secretKey);
         const { payload } = await jwtVerify(token, secret);
         return payload.id as string;
-    } catch {
-        return null;
-    }
+    } catch (error) {
+    console.error("Auth: token recusado:", error instanceof Error ? error.message : error);
+    return null;
+}
 }
 
 export async function getRequiredUserId(): Promise<string> {
