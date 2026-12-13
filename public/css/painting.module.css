@@ -77,6 +77,10 @@ h1.tittleTopMain{
     }
 }
 
+.divisor{
+  height: 200px;
+}
+
 .lines{
     text-align: center;
     position: relative;
@@ -226,7 +230,7 @@ h1.tittleTopMain{
 }
 
 .slideComponent{
-    margin-bottom: 60px;
+    margin:30px 0 60px 0;
 }
 
 .btnSlide{
@@ -342,6 +346,21 @@ p.creatorName{ color: #595959; }
 
 .descriptionArt .artworkName,
 .slideComponent .titleArtWork{ color: #8a6d0a; }
+
+.scrollHint {
+    text-align: center;
+    font-size: 2rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #515151;
+    z-index: 1;
+    
+    svg{
+      margin-top: -8px;
+      vertical-align: middle;
+      display: inline-block;
+    }
+}
 
 @media (max-width: 1400px) {
   h1.tittleTopMain{
@@ -535,11 +554,29 @@ p.creatorName{ color: #595959; }
   }
 
   .paintingBox input[type=text]{ height: 40px; }
+
+    .scrollHint {
+    font-size: 1.6rem;
+
+    svg{
+      width: 32;
+      height: 32;
+    }
+  }
 }
 
 @media (max-width: 480px) {
   .bgMainPainting{
     padding: 20px 5%;
+  }
+
+  .scrollHint {
+    font-size: 1.3rem;
+
+    svg{
+      width: 30;
+      height: 30;
+    }
   }
 
   h1.tittleTopMain{ font-size: 2rem; letter-spacing: 1px; }
@@ -586,6 +623,8 @@ p.creatorName{ color: #595959; }
   .tittleBoxPainting h2{
     font-size: 1.1rem;
   }
+
+  .divisor{height: 0px;}
 }
 
 @media (max-width: 360px) {

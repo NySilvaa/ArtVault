@@ -475,10 +475,10 @@ body {
 
    .formContent {
     position: relative;
-    top: auto; left: auto;
+    top: 200px; left: auto;
     transform: none;
     width: 100%;
-    margin-top: -40px;
+   
   }
   }
 
@@ -522,7 +522,7 @@ body {
   }
 
   .contentWrapperLogIn{
-    top: 250px;
+    top: 300px;
 
     .formContent{
       top: -350px;
@@ -533,4 +533,6 @@ body {
     width: 100px !important;
     height: 100px !important;
   }
+
+  .newUser{display: none;}
 }

@@ -206,6 +206,7 @@ export default function PaintingsComponent({ initialArtist }: { initialArtist: A
                 </div>
             </section>
 
+            <div className={styles.scrollHint}><svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-mouse preview-icon"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg> Scroll to explore</div>
             <RotatingDeck />
 
             <SlidePaintingComponent initialArtist={initialArtist} />

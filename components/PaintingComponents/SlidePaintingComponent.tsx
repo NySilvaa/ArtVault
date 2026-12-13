@@ -173,7 +173,7 @@ export default function SlidePaintingComponent({ initialArtist }: { initialArtis
             </p>
           )}
 
-          <div className="mb-8 h-16" aria-hidden="true" />
+          <div className={styles.divisor} aria-hidden="true" />
 
           {loadError && <p role="alert" className="txtWhiteSecondary z-10 mb-4">{loadError}</p>}
           <p className="sr-only" aria-live="polite">
